@@ -26,6 +26,16 @@ description: |
 | `--color-border` | `border-border` | dividers, card borders |
 | `--color-success` / `warning` / `danger` | `text-danger` … | status, required mark |
 | `--radius-card`, `--shadow-card` | `rounded-[var(--radius-card)]`, `shadow-[var(--shadow-card)]` | cards |
+| `--color-brand` / `-dark` / `-bright`, `--color-on-brand`, `--color-brand-ring` | `bg-brand text-on-brand`, `bg-brand-bright` | YouTube red: `brand` carries white text; `brand-bright` (#ff0000) only for the logo, play badges and progress bar (no small text) |
+| `--color-chip` / `-hover` | `bg-chip`, `hover:bg-chip-hover` | YouTube grey chips: search button, lock, skeletons |
+| `--color-sun` / `--color-on-sun` | `bg-sun text-on-sun` | screen-time pill, "friendly" status icons |
+| `--color-cat-N`, `--color-on-cat-N`, `--color-cat-N-soft` (N = 1–6) | via `categoryStyle()` / `paletteFor()` in `data/category-style.ts` | bright category and avatar colours; icons use `on-cat-N`; labels sit on `-soft` or the page, never on the bright colour |
+| `--color-player*`, `--color-on-player` | `bg-player`, `bg-player-scrim`, `bg-player-track` | video player chrome |
+| `--radius-thumb`, `--radius-kid`, `--shadow-chunky`, `--shadow-lift` | `rounded-[var(--radius-kid)]`, `shadow-[var(--shadow-chunky)]` | chunky kid cards and hover lift |
+
+Kids pages (`(kids)` group) use **Fredoka** (`font-display`: headings, labels, buttons) and **Nunito** (`font-kids`:
+text), loaded in `app/layout.tsx`. Shared kid class strings (red pill button, grey chip button, card, grid) live
+in `components/kids/kids-styles.ts`; the backdrop, search pill and TV sizing in `styles/kids.css`.
 
 ## The rules
 
@@ -37,15 +47,22 @@ description: |
    styled by the theme; adjust with `className` / `pt`, not by overriding Prime's CSS globally. The theme is
    in `@layer primereact`; `globals.css` opens with `@layer theme, base, primereact, components, utilities;`
    and `layout.tsx` imports it **before** the theme. Keep both, or Tailwind's preflight strips Prime buttons
-   and inputs.
+   and inputs. The dev server can still load the two in the other order, so (as in `gwc-monitoring-nextjs`)
+   `globals.css` carries a few **unlayered** base rules for `.p-inputtext` (padding, border, radius, 16px on touch
+   screens so iOS doesn't zoom). A control with its own look (e.g. the search pill) gets unlayered rules under a
+   page class in `styles/<feature>.css`, not utilities, because utilities on the same element lose to unlayered
+   rules. The `.p-component` font rule sits in `@layer components` so `font-*` utilities still win.
 4. **Utilities first**; page-only CSS goes in `src/styles/<feature>.css` imported by the group layout or client
    island. No inline `style={{}}` except computed values.
 5. **Layout:** content width `max-w-6xl` (app) / `max-w-3xl` (prose), `px-4` gutters, mobile-first; check at
-   ~540px.
+   ~540px. Kids pages use `.kids-container` instead: it widens to 88rem at 1536px and 104rem at 1920px, and
+   from 1920px the root font scales (112.5% → 150%) for TV viewing. Grids go to 5–6 columns there. Every link
+   and control on a kids page shows a `focus-visible` ring, for TV remotes and keyboards. Check kids changes at
+   375, 540, 1366 and 1920px.
 6. **Accessibility:** semantic elements (`main`, `nav`, `header`, headings in order), labels tied to inputs,
    `aria-invalid` + `aria-describedby` on errors, visible focus, icons `aria-hidden` with a text label nearby.
    Motion respects `prefers-reduced-motion` (global rule in `globals.css`).
-7. **Visual verification** for every UI change: dev server on 3100, screenshots at desktop width and ~540px,
+7. **Visual verification** for every UI change: dev server on 3205, screenshots at desktop width and ~540px,
    compared before/after (V006).
 
 ## Legacy and drift

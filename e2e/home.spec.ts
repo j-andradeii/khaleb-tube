@@ -1,14 +1,17 @@
 /**
  * Smoke specs: public pages render and the signed-in area redirects to sign-in.
- * Navigation only: no form is submitted against a real API.
+ * Navigation only: no form is submitted against a real API (the home catalog is mocked).
  */
 
 import { expect, test } from '@playwright/test';
+import { mockCatalog } from './fixtures/kids';
 
-test('home page renders its heading and links', async ({ page }) => {
+test('home page renders the kids top bar', async ({ page }) => {
+  await mockCatalog(page);
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible();
+  await expect(page.getByRole('search')).toBeVisible();
+  await expect(page.getByRole('timer')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Grown-ups' })).toBeVisible();
 });
 
 test('about page renders', async ({ page }) => {

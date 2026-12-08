@@ -10,12 +10,12 @@ Zustand 5 · React Hook Form 7 + Zod 4 · Playwright · pnpm
 ```bash
 cp .env.example .env.local   # set NEXT_PUBLIC_API_URL to your API
 pnpm install
-pnpm dev                      # http://localhost:3100
+pnpm dev                      # http://localhost:3205
 ```
 
 | Command | What |
 |---|---|
-| `pnpm dev` | Dev server on port 3100 |
+| `pnpm dev` | Dev server on port 3205 |
 | `pnpm run lint` | ESLint |
 | `pnpm run typecheck` | `tsc --noEmit` |
 | `pnpm run build` | Production build |

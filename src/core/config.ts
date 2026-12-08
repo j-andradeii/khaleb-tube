@@ -22,8 +22,8 @@ export interface AppConfig {
 
 export const config: AppConfig = {
   app: {
-    name: process.env.NEXT_PUBLIC_APP_NAME || 'My App',
-    url: process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3100',
+    name: process.env.NEXT_PUBLIC_APP_NAME || 'Khaleb Tube',
+    url: process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3205',
   },
   api: {
     url: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api/v1',

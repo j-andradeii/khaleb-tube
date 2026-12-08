@@ -8,7 +8,7 @@ import { config } from '@/core/config';
 
 export const siteMetadata = {
   name: config.app.name,
-  description: 'A Next.js App Router starter.',
+  description: 'A safe video corner: only the videos a grown-up picked.',
   siteUrl: config.app.url,
   locale: 'en_US',
   ogImage: '/og-image.png',

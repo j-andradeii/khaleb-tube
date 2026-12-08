@@ -17,11 +17,12 @@
   --color-primary-dark: #2563eb;
   --color-on-primary: #ffffff;
 
-  --color-background: #f8fafc;
+  --color-background: #f9f9f9;
   --color-surface: #ffffff;
-  --color-foreground: #0f172a;
-  --color-muted: #475569;
-  --color-border: #e2e8f0;
+  --color-foreground: #0f0f0f;
+  --color-muted: #606060;
+  --color-border: #e5e5e5;
+  --color-focus-ring: rgba(59, 130, 246, 0.25);
 
   --color-success: #16a34a;
   --color-warning: #d97706;
@@ -29,6 +30,54 @@
 
   --radius-card: 0.75rem;
   --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+
+  /* Kids app, YouTube colours. --color-brand carries white text (4.8:1); --color-brand-bright is YouTube's pure
+     red for the logo badge, play badges and the progress bar, which never carry small text. */
+  --color-brand: #e60000;
+  --color-brand-dark: #b80000;
+  --color-brand-bright: #ff0000;
+  --color-on-brand: #ffffff;
+  --color-brand-ring: rgba(230, 0, 0, 0.35);
+
+  /* YouTube's grey chips (search button, lock, skeletons) */
+  --color-chip: #f2f2f2;
+  --color-chip-hover: #e5e5e5;
+
+  /* Sunny screen-time pill: dark text on yellow (14:1) */
+  --color-sun: #ffd60a;
+  --color-on-sun: #0f0f0f;
+
+  /* Bright category colours, one per sheet tab in order (wrapping). Icons on each use --color-on-cat-N (3:1+);
+     labels never sit on the bright colour. -soft is the tint behind the selected tile and the heading. */
+  --color-cat-1: #ff4e45;
+  --color-on-cat-1: #ffffff;
+  --color-cat-1-soft: #ffe4e2;
+  --color-cat-2: #ff9f1c;
+  --color-on-cat-2: #0f0f0f;
+  --color-cat-2-soft: #ffefd9;
+  --color-cat-3: #1a9e5c;
+  --color-on-cat-3: #ffffff;
+  --color-cat-3-soft: #dcf5e8;
+  --color-cat-4: #3d8bff;
+  --color-on-cat-4: #ffffff;
+  --color-cat-4-soft: #e1edff;
+  --color-cat-5: #a259ff;
+  --color-on-cat-5: #ffffff;
+  --color-cat-5-soft: #f0e5ff;
+  --color-cat-6: #ffd60a;
+  --color-on-cat-6: #0f0f0f;
+  --color-cat-6-soft: #fff6c7;
+
+  /* Video player chrome: always dark behind the video, light icons and text on top */
+  --color-player: #000000;
+  --color-player-scrim: rgba(0, 0, 0, 0.55);
+  --color-player-track: rgba(255, 255, 255, 0.35);
+  --color-on-player: #ffffff;
+
+  --radius-thumb: 1.1rem;
+  --radius-kid: 1.5rem;
+  --shadow-lift: 0 10px 24px rgba(15, 15, 15, 0.14);
+  --shadow-chunky: 0 4px 0 rgba(15, 15, 15, 0.08), 0 2px 10px rgba(15, 15, 15, 0.06);
 }
 
 @theme inline {
@@ -40,12 +89,51 @@
   --color-foreground: var(--color-foreground);
   --color-muted: var(--color-muted);
   --color-border: var(--color-border);
+  --color-focus-ring: var(--color-focus-ring);
   --color-success: var(--color-success);
   --color-warning: var(--color-warning);
   --color-danger: var(--color-danger);
   --radius-card: var(--radius-card);
   --shadow-card: var(--shadow-card);
+  --color-brand: var(--color-brand);
+  --color-brand-dark: var(--color-brand-dark);
+  --color-brand-bright: var(--color-brand-bright);
+  --color-on-brand: var(--color-on-brand);
+  --color-brand-ring: var(--color-brand-ring);
+  --color-chip: var(--color-chip);
+  --color-chip-hover: var(--color-chip-hover);
+  --color-sun: var(--color-sun);
+  --color-on-sun: var(--color-on-sun);
+  --color-cat-1: var(--color-cat-1);
+  --color-on-cat-1: var(--color-on-cat-1);
+  --color-cat-1-soft: var(--color-cat-1-soft);
+  --color-cat-2: var(--color-cat-2);
+  --color-on-cat-2: var(--color-on-cat-2);
+  --color-cat-2-soft: var(--color-cat-2-soft);
+  --color-cat-3: var(--color-cat-3);
+  --color-on-cat-3: var(--color-on-cat-3);
+  --color-cat-3-soft: var(--color-cat-3-soft);
+  --color-cat-4: var(--color-cat-4);
+  --color-on-cat-4: var(--color-on-cat-4);
+  --color-cat-4-soft: var(--color-cat-4-soft);
+  --color-cat-5: var(--color-cat-5);
+  --color-on-cat-5: var(--color-on-cat-5);
+  --color-cat-5-soft: var(--color-cat-5-soft);
+  --color-cat-6: var(--color-cat-6);
+  --color-on-cat-6: var(--color-on-cat-6);
+  --color-cat-6-soft: var(--color-cat-6-soft);
+  --color-player: var(--color-player);
+  --color-player-scrim: var(--color-player-scrim);
+  --color-player-track: var(--color-player-track);
+  --color-on-player: var(--color-on-player);
+  --radius-thumb: var(--radius-thumb);
+  --radius-kid: var(--radius-kid);
+  --shadow-lift: var(--shadow-lift);
+  --shadow-chunky: var(--shadow-chunky);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  /* Kids pages: rounded, friendly faces (loaded in app/layout.tsx) */
+  --font-kids: var(--font-nunito), ui-rounded, system-ui, sans-serif;
+  --font-display: var(--font-fredoka), var(--font-nunito), ui-rounded, system-ui, sans-serif;
 }
 
 html,
@@ -54,10 +142,59 @@ body {
   color: var(--color-foreground);
 }
 
-/* PrimeReact inherits the app font instead of its own stack */
-.p-component,
+/* PrimeReact inherits the app font instead of its own stack. In @layer components, not unlayered: that layer
+   always sits above primereact whatever the load order, and below utilities, so `font-kids` / `font-display`
+   on a PrimeReact component still win. */
+@layer components {
+  .p-component,
+  .p-inputtext {
+    font-family: inherit;
+  }
+}
+
+/* ===========================================
+   PrimeReact base controls — UNLAYERED on purpose (same setup as gwc-monitoring-nextjs)
+
+   The theme lives in @layer primereact and Tailwind's preflight in @layer base. The @layer statement at the
+   top of this file puts primereact above base, but only if this file's CSS reaches the browser before the
+   theme's. When the dev server or a chunk split loads them the other way round, preflight wins: inputs lose
+   their padding and borders, and buttons lose their background (the "pressed" search box). Unlayered rules
+   outrank every layer, so these few properties stay put whatever the load order. Keep this list short:
+   anything here also outranks Tailwind utilities on the same element, so colours and sizes for a specific
+   control belong in its page CSS (e.g. .kids-search in styles/kids.css).
+   =========================================== */
 .p-inputtext {
-  font-family: inherit;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background: var(--color-surface);
+  color: var(--color-foreground);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.p-inputtext:enabled:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
+}
+
+/* Inputs with an icon inside (the password eye) keep room for it, since the padding above replaces the theme's */
+.p-icon-field-right > .p-inputtext {
+  padding-right: 2.75rem;
+}
+
+/* iOS Safari zooms into any focused field under 16px and never zooms back out. 16px is an invariant on touch
+   screens, so !important beats any page rule that shrinks a field. Don't use maximum-scale=1 instead: it
+   blocks pinch-zoom for everyone. */
+@media (max-width: 1024px), (hover: none) and (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='color']):not([type='submit']):not([type='button']),
+  textarea,
+  select,
+  .p-inputtext,
+  .p-password-input {
+    font-size: 16px !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

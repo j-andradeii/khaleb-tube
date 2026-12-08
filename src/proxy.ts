@@ -32,11 +32,18 @@ const apiOrigin = (() => {
 // 'unsafe-eval' only in development: React's dev tooling needs it, production does not
 const isDev = process.env.NODE_ENV === 'development';
 
+// The video player: the IFrame API script (and the widget script it loads) come from www.youtube.com, the
+// player iframe from youtube-nocookie.com, thumbnails from i.ytimg.com. Nothing else from YouTube is allowed.
+const YOUTUBE_SCRIPT = 'https://www.youtube.com';
+const YOUTUBE_FRAMES = 'https://www.youtube-nocookie.com https://www.youtube.com';
+const YOUTUBE_IMAGES = 'https://i.ytimg.com';
+
 const CONTENT_SECURITY_POLICY = `
   default-src 'self';
-  script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''};
+  script-src 'self' 'unsafe-inline' ${YOUTUBE_SCRIPT}${isDev ? " 'unsafe-eval'" : ''};
   style-src 'self' 'unsafe-inline';
-  img-src 'self' blob: data:;
+  img-src 'self' blob: data: ${YOUTUBE_IMAGES};
+  frame-src ${YOUTUBE_FRAMES};
   connect-src 'self'${apiOrigin ? ` ${apiOrigin}` : ''};
   font-src 'self' data:;
   object-src 'none';

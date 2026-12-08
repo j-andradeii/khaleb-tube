@@ -8,7 +8,8 @@ import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   images: {
-    remotePatterns: [],
+    // Video thumbnails (src/lib/youtube.ts); also in the CSP img-src
+    remotePatterns: [{ protocol: 'https', hostname: 'i.ytimg.com', pathname: '/vi/**' }],
   },
 };
 

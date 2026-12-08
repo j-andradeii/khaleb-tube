@@ -33,7 +33,13 @@ description: |
    focus, mutations never retry. Override per hook only with a reason in a comment.
 7. **401** on a non-`auth*` endpoint → one `POST auth/refresh` → retry once → else sign out locally and go to
    sign-in. Don't add another 401 handler.
-8. **Loading UI** comes from the query (`isPending`, `isFetching`) or mutation (`isPending`). The global
+8. **Server-side third-party calls** (Google Sheets, YouTube oEmbed) are not `apiClient` calls: they live in
+   `src/lib/<name>.server.ts`, start with `import 'server-only'`, read secrets from `process.env` there, and are
+   called only by route handlers. Cache them with `createTtlCache` (`lib/ttl-cache.ts`). *Why:* `apiClient` is
+   the browser client (relative URLs, loading store, sign-out on 401); credentials must never reach a bundle.
+9. **A route handler's "wrong input" answer is 403/400, never 401** (e.g. `grown-up/verify`): `apiClient`
+   reads 401 on a non-`auth*` endpoint as an expired session.
+10. **Loading UI** comes from the query (`isPending`, `isFetching`) or mutation (`isPending`). The global
    `useLoadingStore` count is for a top-level indicator only.
 
 ## Recipe: a resource
@@ -66,7 +72,7 @@ None yet.
 
 ## Checklist before shipping
 
-- [ ] No `fetch`/`axios` outside `api-client.ts`: `git diff -U0 | grep -E "^\+.*\bfetch\("` is empty
+- [ ] No `fetch`/`axios` outside `api-client.ts` and `src/lib/*.server.ts`: `git diff -U0 -- src ':!src/lib/*.server.ts' | grep -E "^\+.*\bfetch\("` is empty
 - [ ] Every new key is in `QUERY_KEYS`; every mutation invalidates what it changes
 - [ ] Hooks are exported from their barrel; DTOs are in `models/`
 - [ ] Error display reads `ApiError.message` (and `retryAfter` on 429)

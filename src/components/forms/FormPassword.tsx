@@ -17,7 +17,8 @@ interface FormPasswordProps {
   label?: string;
   placeholder?: string;
   showRequired?: boolean;
-  autoComplete?: 'current-password' | 'new-password';
+  // 'off' for codes a browser must not remember (the grown-up passcode on a kid's device)
+  autoComplete?: 'current-password' | 'new-password' | 'off';
   className?: string;
 }
 

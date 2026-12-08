@@ -4,16 +4,18 @@ This file guides Claude Code (claude.ai/code) in this repository.
 
 ## Project overview
 
-`khaleb-tube` is a blank Next.js 16 App Router starter (React 19, TypeScript strict, Tailwind v4 +
-PrimeReact `lara-light-blue`). Public pages live in `(public)`, sign-in in `(auth)`, the signed-in area in
-`(protected)`. The app talks to an external API (`NEXT_PUBLIC_API_URL`) through `src/services/api-client.ts`
+`khaleb-tube` is a YouTube-Kids-style video app on Next.js 16 App Router (React 19, TypeScript strict, Tailwind
+v4 + PrimeReact `lara-light-blue`). It plays only the videos listed in a Google Sheet (one tab per category,
+links in column A, passcode in `GrownUpKey!A1`), read on the server by `src/lib/*.server.ts`. The child's pages
+live in `(kids)` (home, `/watch?v=`), other public pages in `(public)`, sign-in in `(auth)`, the signed-in area
+in `(protected)`. The app talks to an external API (`NEXT_PUBLIC_API_URL`) through `src/services/api-client.ts`
 with httpOnly cookies; its own route handlers live in `src/app/api`. Server state is TanStack Query v5; client
 state is Zustand 5; forms are React Hook Form 7 + Zod 4 + the PrimeReact wrappers in `src/components/forms`.
 
 ```
 src/
-  app/           (public)/ (auth)/ (protected)/  route groups · api/ route handlers · layout.tsx globals.css sitemap.ts robots.ts manifest.ts
-  components/    forms/ layout/ providers/ ui/
+  app/           (kids)/ (public)/ (auth)/ (protected)/  route groups · api/ route handlers · layout.tsx globals.css sitemap.ts robots.ts manifest.ts
+  components/    forms/ kids/ layout/ player/ providers/ ui/
   core/          config.ts constants.ts messages.ts form-message.ts local-storage.ts date-utils.ts utils.ts
   data/          site-metadata.ts  (static content)
   guards/        AuthGuard.tsx (AuthGuard, RoleGuard)
@@ -25,7 +27,7 @@ src/
   styles/        page-scoped CSS (public.css)
   proxy.ts       security headers + cookie redirects (Next 16 name for middleware.ts)
 docs/            skills/  specs/
-e2e/             Playwright specs (baseURL http://localhost:3100)
+e2e/             Playwright specs (baseURL http://localhost:3205)
 ```
 
 ## Commands
@@ -34,8 +36,8 @@ e2e/             Playwright specs (baseURL http://localhost:3100)
 pnpm run lint        # ESLint (next core-web-vitals + typescript). Exit 0, no warnings
 pnpm run typecheck   # tsc --noEmit
 pnpm run build       # next build
-pnpm dev             # next dev on port 3100 — only one `next dev` may run; check `lsof -i :3100` first
-pnpm test:e2e        # Playwright (starts `pnpm dev` on 3100 unless one is running)
+pnpm dev             # next dev on port 3205 — only one `next dev` may run; check `lsof -i :3205` first
+pnpm test:e2e        # Playwright (starts `pnpm dev` on 3205 unless one is running)
 ```
 
 ## Every task, in order (Required)
@@ -44,7 +46,7 @@ pnpm test:e2e        # Playwright (starts `pnpm dev` on 3100 unless one is runni
 2. **Plan**, then **write the spec** (below), before the first edit.
 3. **Build** it, following the skills you read.
 4. **Verify**: `pnpm run lint`, `pnpm run typecheck`, `pnpm run build`. A UI change also gets a visual check
-   (`ui-ux` skill): dev server on 3100, desktop and ~540px width.
+   (`ui-ux` skill): dev server on 3205, desktop and ~540px width.
 5. **Tick the checklist** from evidence.
 6. **Report**, naming the spec folder and `Checklist: <x>/<y> ticked, <g> gaps, <m> manual checks open`.
 

@@ -1,7 +1,7 @@
 /**
  * Playwright configuration
  *
- * E2E specs live in `e2e/` and run against the dev server on port 3100 (started here unless one is running).
+ * E2E specs live in `e2e/` and run against the dev server on port 3205 (started here unless one is running).
  * Specs only navigate and assert: they never submit forms against real services (see CLAUDE.md).
  */
 
@@ -15,7 +15,7 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   reporter: 'html',
   use: {
-    baseURL: 'http://localhost:3100',
+    baseURL: 'http://localhost:3205',
     trace: 'on-first-retry',
   },
   projects: [
@@ -24,7 +24,7 @@ export default defineConfig({
   ],
   webServer: {
     command: 'pnpm dev',
-    url: 'http://localhost:3100',
+    url: 'http://localhost:3205',
     reuseExistingServer: !process.env.CI,
   },
 });

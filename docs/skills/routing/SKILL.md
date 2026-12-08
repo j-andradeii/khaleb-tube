@@ -17,20 +17,24 @@ description: |
 ```
 src/app/
   layout.tsx                 font · PrimeReact theme · globals.css · QueryProvider · root metadata
-  page.tsx                   home "/"
   not-found.tsx
+  (kids)/layout.tsx          TopBar (logo, search, session timer, grown-ups lock)
+    page.tsx                 home "/" (page + HomeClient in Suspense: ?c= category, ?q= search)
+    watch/page.tsx           "/watch?v=<id>" (page + WatchClient in Suspense; one player across videos)
   (public)/layout.tsx        styles/public.css                         → about
   (auth)/layout.tsx          robots noindex                            → signin (page + SignInClient in Suspense)
   (protected)/layout.tsx     robots noindex
     dashboard/layout.tsx     'use client' · <AuthGuard><AppShell>      → dashboard (page + DashboardClient)
   api/health/route.ts        GET liveness
+  api/catalog/route.ts       GET the sheet-backed video list
+  api/grown-up/verify/route.ts  POST passcode check (403 wrong, 429 rate-limited)
   sitemap.ts robots.ts manifest.ts
 src/proxy.ts                 ROUTE_REDIRECTS → cookie redirects → security headers (not /api, not static)
 ```
 
 ## The rules
 
-1. **Pick the group by audience.** Public → `(public)`; sign-in style → `(auth)`; signed-in →
+1. **Pick the group by audience.** The child's pages → `(kids)`; public → `(public)`; sign-in style → `(auth)`; signed-in →
    `(protected)/<area>/`. *Why:* the group's layout brings CSS, `noindex` or the guard.
 2. **`page.tsx` is a Server Component** that exports `metadata` (or `generateMetadata`) and either composes
    server sections or renders one default-exported `<Name>Client />` from the same folder.

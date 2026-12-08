@@ -20,3 +20,14 @@ export const cx = (...classes: Array<string | false | null | undefined>): string
 
 export const truncate = (str: string, length: number, suffix: string = '...'): string =>
   str.length <= length ? str : str.slice(0, length) + suffix;
+
+/** `God Songs!` → `god-songs`: lowercase ASCII words joined by hyphens (empty when nothing is left). */
+export const slugify = (value: string): string =>
+  value
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+
+export const clamp = (value: number, min: number, max: number): number => Math.min(Math.max(value, min), max);

@@ -1,0 +1,156 @@
+/* Kids pages
+   The soft confetti backdrop and the playful hover motion, imported by app/(kids)/layout.tsx.
+   Colours come from the category tokens in globals.css, faded with color-mix so the dots stay in the
+   background and never compete with the thumbnails. The global reduced-motion rule shortens the animation. */
+
+.kids-backdrop {
+  background-color: var(--color-background);
+  background-image:
+    radial-gradient(circle at 6% 12%, color-mix(in srgb, var(--color-cat-1) 16%, transparent) 0 9px, transparent 10px),
+    radial-gradient(circle at 28% 64%, color-mix(in srgb, var(--color-cat-4) 14%, transparent) 0 6px, transparent 7px),
+    radial-gradient(circle at 52% 22%, color-mix(in srgb, var(--color-cat-6) 22%, transparent) 0 11px, transparent 12px),
+    radial-gradient(circle at 74% 78%, color-mix(in srgb, var(--color-cat-3) 14%, transparent) 0 8px, transparent 9px),
+    radial-gradient(circle at 92% 38%, color-mix(in srgb, var(--color-cat-5) 14%, transparent) 0 7px, transparent 8px),
+    radial-gradient(circle at 40% 92%, color-mix(in srgb, var(--color-cat-2) 16%, transparent) 0 5px, transparent 6px);
+  background-size: 460px 460px;
+  background-attachment: fixed;
+}
+
+@keyframes kids-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-6px);
+  }
+  70% {
+    transform: translateY(-2px);
+  }
+}
+
+.kids-bounce:hover {
+  animation: kids-bounce 0.5s ease;
+}
+
+/* ===========================================
+   Screen sizes: phones to TV displays
+   The kids pages grow past the app's usual max-w-6xl and, from 1920px wide, scale the root font so text,
+   cards and buttons read from the sofa ("10-foot" viewing). Scoped with :has() so only kids pages scale.
+   =========================================== */
+.kids-container {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 72rem;
+  padding-inline: 1rem;
+}
+
+@media (min-width: 1536px) {
+  .kids-container {
+    max-width: 88rem;
+    padding-inline: 2rem;
+  }
+}
+
+@media (min-width: 1920px) {
+  html:has(.kids-backdrop) {
+    font-size: 112.5%;
+  }
+
+  .kids-container {
+    max-width: 104rem;
+    padding-inline: 2.5rem;
+  }
+}
+
+@media (min-width: 2560px) {
+  html:has(.kids-backdrop) {
+    font-size: 125%;
+  }
+}
+
+@media (min-width: 3200px) {
+  html:has(.kids-backdrop) {
+    font-size: 150%;
+  }
+}
+
+/* ===========================================
+   Search pill (YouTube-style): rounded field + grey search button joined into one pill.
+   Unlayered (see the note in globals.css), so neither preflight nor the PrimeReact theme can flatten it,
+   whatever order their layers load in. The selectors carry .kids-search, so they outrank the global
+   .p-inputtext base rule.
+   =========================================== */
+.kids-search {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 40rem;
+}
+
+.kids-search .p-inputtext {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 3rem;
+  padding: 0 1.25rem;
+  border: 2px solid var(--color-chip-hover);
+  border-right: 0;
+  border-radius: 9999px 0 0 9999px;
+  background: var(--color-surface);
+  color: var(--color-foreground);
+  font-family: inherit;
+  font-size: 1rem;
+  box-shadow: inset 0 1px 2px rgba(15, 15, 15, 0.06);
+}
+
+.kids-search .p-inputtext::placeholder {
+  color: var(--color-muted);
+}
+
+.kids-search .p-inputtext:enabled:focus {
+  border-color: var(--color-cat-4);
+  box-shadow: inset 0 1px 2px rgba(15, 15, 15, 0.06);
+}
+
+.kids-search .p-button {
+  flex: 0 0 auto;
+  width: 4rem;
+  height: 3rem;
+  padding: 0;
+  border: 2px solid var(--color-chip-hover);
+  border-radius: 0 9999px 9999px 0;
+  background: var(--color-chip);
+  color: var(--color-foreground);
+  box-shadow: none;
+}
+
+.kids-search .p-button:enabled:hover {
+  border-color: var(--color-chip-hover);
+  background: var(--color-chip-hover);
+  color: var(--color-foreground);
+}
+
+.kids-search .p-button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px var(--color-brand-ring);
+}
+
+/* Phones: the pill drops to its own full-width row under the logo (TopBar wraps below sm) */
+@media (max-width: 639px) {
+  .kids-search {
+    order: 3;
+    flex-basis: 100%;
+    max-width: none;
+  }
+}
+
+/* Small phones: a slimmer button leaves the field room to type */
+@media (max-width: 420px) {
+  .kids-search .p-inputtext {
+    padding: 0 0.875rem;
+  }
+
+  .kids-search .p-button {
+    width: 3rem;
+  }
+}

@@ -3,3 +3,4 @@
  */
 
 export * from './useSignIn';
+export * from './useVerifyGrownUpKey';

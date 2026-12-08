@@ -20,3 +20,12 @@ export const formatDateTime = (date: Date | string | number, locale: string = 'e
 export const formatDateISO = (date: Date | string | number): string => new Date(date).toISOString().split('T')[0];
 
 export const getBrowserTimezone = (): string => Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+/** Seconds as `m:ss`, or `h:mm:ss` from one hour, for timers and video times. */
+export const formatDuration = (totalSeconds: number): string => {
+  const safe = Math.max(0, Math.floor(totalSeconds));
+  const hours = Math.floor(safe / 3600);
+  const minutes = Math.floor((safe % 3600) / 60);
+  const seconds = String(safe % 60).padStart(2, '0');
+  return hours > 0 ? `${hours}:${String(minutes).padStart(2, '0')}:${seconds}` : `${minutes}:${seconds}`;
+};

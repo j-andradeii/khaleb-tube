@@ -30,6 +30,13 @@ description: |
 6. **Session cookies are httpOnly and set by the API.** JS never reads or stores a token (`authentication`).
 7. **No `dangerouslySetInnerHTML`** with user or API content. If unavoidable, sanitize and comment why.
 8. **Uploads** check type and size on the server, not just the client.
+9. **Server-only env keys in use:** `GOOGLE_SHEETS_CLIENT_EMAIL`, `GOOGLE_SHEETS_PRIVATE_KEY`,
+   `GOOGLE_SPREADSHEET_ID` (read only in `src/lib/google-sheets.server.ts`). The grown-up passcode lives in the
+   sheet, is compared on the server in constant time (`lib/grown-up.server.ts`), is rate-limited, and is never
+   sent to the browser.
+10. **YouTube in the CSP** is limited to `script-src https://www.youtube.com` (IFrame API), `frame-src
+    https://www.youtube-nocookie.com https://www.youtube.com` and `img-src https://i.ytimg.com`. The player
+    iframe gets `pointer-events: none` under a click shield, so the page never hands navigation to YouTube.
 
 ## Legacy and drift
 
@@ -42,7 +49,7 @@ None yet.
 - [ ] New domains in the CSP (and `remotePatterns`)
 - [ ] Route handlers `safeParse` input and don't log bodies
 - [ ] Redirects from input are same-origin
-- [ ] `curl -sI http://localhost:3100/ | grep -i content-security-policy` shows the expected policy (when `proxy.ts` changed)
+- [ ] `curl -sI http://localhost:3205/ | grep -i content-security-policy` shows the expected policy (when `proxy.ts` changed)
 
 ## Related skills
 

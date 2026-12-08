@@ -12,7 +12,8 @@ description: |
 
 # Zustand
 
-Stores: `loading.store.ts` (in-flight request count), `user.store.ts` (signed-in profile, persisted).
+Stores: `loading.store.ts` (in-flight request count), `user.store.ts` (signed-in profile, persisted),
+`session-timer.store.ts` (screen-time seconds, persisted to sessionStorage).
 
 ## The rules
 
@@ -22,7 +23,8 @@ Stores: `loading.store.ts` (in-flight request count), `user.store.ts` (signed-in
    `initialState` const, `export const use<Name>Store = create<Store>()(...)`.
 3. **Persist** only with `persist(…, { name: CONST.<KEY>, storage: createJSONStorage(() => localStorage),
    partialize })`. `partialize` lists exactly the fields to keep — never functions or secrets. The key lives in
-   `CONST`.
+   `CONST`. State that must last only for the browser-tab session uses `sessionStorage` instead, with
+   `skipHydration: true` and a `persist.rehydrate()` after mount so server and first client render agree.
 4. **Read with selectors** (`useUserStore(selectUser)`), exported next to the store as `select<Field>`. Don't
    destructure the whole store in a component. *Why:* a component re-renders only when its slice changes.
 5. **Outside React** (services, `apiClient`) use `use<Name>Store.getState()`.
