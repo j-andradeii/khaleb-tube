@@ -16,9 +16,11 @@ interface CategoryBarProps {
   categories: CategoryDto[];
   /** `null` when nothing is selected (search results). */
   activeSlug: string | null;
+  /** Where a tile links; the kids home by default, the portal list in the parent portal. */
+  hrefFor?: (slug: string) => string;
 }
 
-export function CategoryBar({ categories, activeSlug }: CategoryBarProps) {
+export function CategoryBar({ categories, activeSlug, hrefFor = categoryHref }: CategoryBarProps) {
   return (
     <nav aria-label="Categories" className="-mx-4 mb-4 overflow-x-auto px-4 pb-3 pt-2">
       <ul className="flex w-max gap-3 sm:gap-5">
@@ -28,7 +30,7 @@ export function CategoryBar({ categories, activeSlug }: CategoryBarProps) {
           return (
             <li key={category.slug}>
               <Link
-                href={categoryHref(category.slug)}
+                href={hrefFor(category.slug)}
                 aria-current={active ? 'page' : undefined}
                 className={cx(
                   'kids-bounce flex min-w-20 max-w-28 flex-col 2xl:min-w-28 2xl:max-w-36 items-center gap-2 rounded-[var(--radius-kid)] px-2 pb-2 pt-3 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-ring sm:min-w-24',

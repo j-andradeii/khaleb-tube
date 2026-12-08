@@ -118,3 +118,40 @@ test('grown-ups dialog: wrong passcode shows an error, right one opens the panel
   await dialog.getByRole('button', { name: 'Reset timer' }).click();
   await expect(dialog.getByText('Timer reset.')).toBeVisible();
 });
+
+test('full screen falls back to filling the window where element fullscreen is not available (iPhone)', async ({ page }) => {
+  // iPhone WebKit: the request methods exist and "succeed", but nothing becomes fullscreen, and the document
+  // reports element fullscreen as disabled. Each override is guarded so a non-configurable property can't throw.
+  await page.addInitScript(() => {
+    const noop = () => Promise.resolve();
+    const override = (target: object, key: string, descriptor: PropertyDescriptor) => {
+      try {
+        Object.defineProperty(target, key, { configurable: true, ...descriptor });
+      } catch {
+        // Leave the browser's own property in place
+      }
+    };
+    override(Element.prototype, 'requestFullscreen', { value: noop });
+    override(Element.prototype, 'webkitRequestFullscreen', { value: noop });
+    override(Document.prototype, 'fullscreenEnabled', { get: () => false });
+    override(Document.prototype, 'webkitFullscreenEnabled', { get: () => false });
+  });
+  await page.goto('/watch?v=AAAAAAAAAA1');
+  const player = page.getByRole('region', { name: 'Video player: Song One' });
+  await player.getByRole('button', { name: 'Full screen' }).click();
+
+  const viewport = page.viewportSize();
+  const box = await player.boundingBox();
+  expect(box && { x: Math.round(box.x), y: Math.round(box.y), width: Math.round(box.width), height: Math.round(box.height) }).toEqual({
+    x: 0,
+    y: 0,
+    width: viewport?.width,
+    height: viewport?.height,
+  });
+  expect(await page.evaluate(() => document.fullscreenElement)).toBeNull();
+
+  await player.getByRole('button', { name: 'Exit full screen' }).click();
+  await expect(player.getByRole('button', { name: 'Full screen' })).toBeVisible();
+  const inline = await player.boundingBox();
+  expect(inline && viewport && inline.height < viewport.height).toBeTruthy();
+});

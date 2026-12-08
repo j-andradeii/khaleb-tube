@@ -3,3 +3,4 @@
  */
 
 export { AppShell } from './AppShell';
+export { PortalNav } from './PortalNav';

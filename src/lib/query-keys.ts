@@ -12,6 +12,9 @@ export const QUERY_KEYS = {
   // The sheet-backed video list (GET /api/catalog)
   catalog: () => ['catalog'] as const,
 
+  // Parent portal YouTube search, one entry per query
+  youtubeSearch: (query: string) => ['youtube-search', query] as const,
+
   // Example resource: copy this pair for each new one
   // items: (params?: Record<string, unknown>) => (params ? (['items', params] as const) : (['items'] as const)),
   // item: (id: string) => ['items', id] as const,

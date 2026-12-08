@@ -24,6 +24,14 @@ import type { VideoDto } from '@/models/catalog.types';
 import { PlayerControls } from './PlayerControls';
 import { PlayerCover } from './PlayerCover';
 
+const FRAME_MODE = {
+  inline: 'relative aspect-video w-full rounded-[var(--radius-kid)] shadow-[var(--shadow-lift)] ring-[6px] ring-surface',
+  native: 'relative h-full w-full',
+  // dvh: on phones the browser bars come and go; 100dvh is always the visible height. The top z-index, like real
+  // fullscreen: nothing (sticky header, toasts, dev-tool buttons) may sit over the player or its exit button.
+  fallback: 'fixed inset-0 z-[2147483647] h-dvh w-full',
+} as const;
+
 interface KidsPlayerProps {
   video: VideoDto;
   /** Called when the video ends or can't play; the caller moves on to the next listed video. */
@@ -73,9 +81,9 @@ export function KidsPlayer({ video, onAdvance }: KidsPlayerProps) {
       onKeyDown={onKeyDown}
       onPointerMove={controls.reveal}
       className={cx(
-        'relative overflow-hidden bg-player text-on-player outline-none focus-visible:ring-4 focus-visible:ring-primary',
-        fullscreen.isFullscreen ? 'h-full w-full' : 'aspect-video w-full rounded-[var(--radius-kid)] shadow-[var(--shadow-lift)] ring-[6px] ring-surface',
-        fullscreen.isFallback && 'fixed inset-0 z-50 rounded-none',
+        'overflow-hidden bg-player text-on-player outline-none focus-visible:ring-4 focus-visible:ring-primary',
+        // One position/size set per mode: `relative` and `fixed` in one class list would let CSS order pick
+        FRAME_MODE[fullscreen.isFallback ? 'fallback' : fullscreen.isFullscreen ? 'native' : 'inline'],
         !showControls && isPlaying && 'cursor-none',
       )}
     >

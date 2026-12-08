@@ -41,6 +41,10 @@ Format: `- [ ] ID [FR-00n] description — path · verified by <test path | chec
 - [x] T031 [FR-029] Unlayered PrimeReact base + search pill — `src/app/globals.css`, `src/styles/kids.css`, `src/components/kids/SearchBox.tsx` · verified by screenshot + computed-style check
 - [x] T029 [FR-027] Skill — `docs/skills/ui-ux/SKILL.md` · verified by review
 
+### Run 2026-12-08 (3) — fullscreen on iPhone
+- [x] T032 [FR-030] Fullscreen capability check, fallback size, scroll lock, landscape lock — `src/hooks/useFullscreen.ts`, `src/components/player/KidsPlayer.tsx` · verified by e2e `fullscreen falls back…` + M007
+- [x] T033 [FR-030] E2E for the fallback — `e2e/kids.spec.ts` · verified by `pnpm test:e2e`
+
 ## Verification
 - [x] V001 `pnpm run lint` exits 0 — exit 0, no warnings, after the last edit (re-run after run 2)
 - [x] V002 `pnpm run typecheck` exits 0 — exit 0
@@ -48,7 +52,7 @@ Format: `- [ ] ID [FR-00n] description — path · verified by <test path | chec
 - [x] V004 the "Checklist before shipping" of every skill read, run against the diff — no `any`/`@ts-ignore`/`console.log`, no hex/palette colours in `src`, no `fetch` outside `api-client.ts` and `*.server.ts`, every new `src` file has a header, no `NEXT_PUBLIC_GOOGLE*`, no real key or service-account email in the repo; CSP header on `http://localhost:3205/` lists the YouTube hosts
 - [x] V005 `docs/skills/` and `CLAUDE.md` still true — api-client, security, routing, zustand, ui-ux skills and CLAUDE.md updated for the new patterns and port
 - [x] V006 UI: screenshots at desktop (1366) and 540px of home, watch, blocked and the grown-ups dialog, taken on port 3205 after the last code edit. Run 2: re-taken at 375, 540, 1366 and 1920px after the last code edit; the search field's computed style is 48px tall (54px on TV), pill radius, 2px border, 14–22px left padding, grey button, 16px text
-- [x] V007 `pnpm test:e2e` passes (catalog mocked, Google keys blanked on the dev server) — 26/26 on chromium + Mobile Chrome, port 3205. Run 2: 26/26 again after the last edit, against the owner's own dev server on 3205; catalog and passcode check mocked in the browser, so no API route was called
+- [x] V007 `pnpm test:e2e` passes (Run 3: 42/42 after the last edit, including the iPhone fullscreen fallback on chromium + Mobile Chrome) (catalog mocked, Google keys blanked on the dev server) — 26/26 on chromium + Mobile Chrome, port 3205. Run 2: 26/26 again after the last edit, against the owner's own dev server on 3205; catalog and passcode check mocked in the browser, so no API route was called
 
 ## Manual checks
 - [ ] M001 [FR-001,FR-003] With real `.env`: `pnpm dev`, open `http://localhost:3205` — the four tabs appear as categories and each shows its column-A videos with titles
@@ -56,6 +60,7 @@ Format: `- [ ] ID [FR-00n] description — path · verified by <test path | chec
 - [ ] M003 [FR-008] Fullscreen on desktop, iPad and phone; ±5 s works; nothing lets you drag ahead
 - [ ] M004 [FR-012,FR-013] Lock button: right passcode opens the panel; 6 wrong tries in a row give "too many tries"
 - [ ] M006 [FR-028] On the TV (browser or cast): text and cards read from the sofa; arrow keys / remote move a visible focus ring across tiles and cards
+- [ ] M007 [FR-030] iPhone (Safari/Brave): Full screen fills the screen with the video and controls; the exit button returns to the page
 - [ ] M005 [FR-001] Sheet unreachable (e.g. wrong spreadsheet id) → home shows the friendly error with "Try again"
 
 ## Gap list

@@ -1,8 +1,9 @@
 /**
  * Auth Service
  *
- * Sign-in, current user and sign-out against the external API. The API sets and clears the httpOnly
- * session cookies; this service only keeps the user profile in `useUserStore`.
+ * Parent sign-in, current user and sign-out against this app's `src/app/api/auth/*` route handlers (the sheet's
+ * `GrownUpKey!B1/B2`). The handlers set and clear the httpOnly session cookie; this service only keeps the
+ * user profile in `useUserStore` (persisted to localStorage).
  */
 
 import { apiClient } from './api-client';
@@ -12,10 +13,17 @@ import { Messages } from '@/core/messages';
 import type { ApiError } from '@/models/api.types';
 import type { LoginCredentials, SelfResponseDto, SignInResponseDto, UserDto } from '@/models/auth.types';
 
+// Route handlers under src/app/api/auth (all start with "auth", so a 401 from them never triggers a refresh)
+const AUTH_ENDPOINTS = {
+  SIGN_IN: 'auth/signin',
+  SELF: 'auth/self',
+  SIGN_OUT: 'auth/signout',
+} as const;
+
 /** Loads `GET self` into the user store. Returns the user, or null when the session is missing or expired. */
 export const getSelf = async (): Promise<UserDto | null> => {
   try {
-    const response = await apiClient.get<SelfResponseDto>('self', { target: 'api' });
+    const response = await apiClient.get<SelfResponseDto>(AUTH_ENDPOINTS.SELF);
     if (!response?.data) return null;
     useUserStore.getState().setUser(response.data);
     return response.data;
@@ -25,30 +33,36 @@ export const getSelf = async (): Promise<UserDto | null> => {
 };
 
 /**
- * Signs in, then loads the user. Throws an `ApiError`: a 429 keeps its status and `retryAfter` so the page
- * can show a countdown; anything else carries a user-facing message.
+ * Signs in and stores the returned profile. Throws an `ApiError`: a 401 becomes "Invalid email or password."; others keep
+ * their status, `retryAfter` and message.
  */
 export const signIn = async (credentials: LoginCredentials): Promise<UserDto> => {
+  let response: SignInResponseDto;
   try {
-    await apiClient.post<SignInResponseDto>(
-      'auth',
-      { email: credentials.email.trim(), password: credentials.password },
-      { target: 'api' },
-    );
+    response = await apiClient.post<SignInResponseDto>(AUTH_ENDPOINTS.SIGN_IN, {
+      email: credentials.email.trim(),
+      password: credentials.password,
+    });
   } catch (error) {
-    if ((error as ApiError)?.status === HTTP_STATUS.TOO_MANY_REQUESTS) throw error;
-    throw { message: (error as ApiError)?.message || Messages.MESSAGE_INVALID_CREDENTIALS } satisfies ApiError;
+    // Only a 401 means "wrong details". Anything else (429 wait, 503 not set up, a server or network failure)
+    // keeps its own message, so a broken server is never mistaken for a typo.
+    const apiError = error as ApiError;
+    if (apiError?.status === HTTP_STATUS.UNAUTHORIZED) {
+      throw { message: Messages.MESSAGE_INVALID_CREDENTIALS, status: apiError.status } satisfies ApiError;
+    }
+    throw { ...apiError, message: apiError?.message || Messages.MESSAGE_GENERIC_ERROR } satisfies ApiError;
   }
 
-  const user = await getSelf();
-  if (!user) throw { message: Messages.MESSAGE_GENERIC_ERROR } satisfies ApiError;
-  return user;
+  // The profile comes back with the cookie: no second request that could fail on its own
+  if (!response?.data) throw { message: Messages.MESSAGE_GENERIC_ERROR } satisfies ApiError;
+  useUserStore.getState().setUser(response.data);
+  return response.data;
 };
 
-/** Clears the cookies on the API (best effort), the local profile, then reloads at the sign-in page. */
+/** Clears the session cookie (best effort), the local profile, then reloads at the sign-in page. */
 export const signOut = async (): Promise<void> => {
   try {
-    await apiClient.post('auth/logout', {}, { target: 'api' });
+    await apiClient.post(AUTH_ENDPOINTS.SIGN_OUT, {});
   } catch {
     // Sign out locally even when the API is unreachable
   }

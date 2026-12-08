@@ -24,10 +24,15 @@ src/app/
   (public)/layout.tsx        styles/public.css                         → about
   (auth)/layout.tsx          robots noindex                            → signin (page + SignInClient in Suspense)
   (protected)/layout.tsx     robots noindex
-    dashboard/layout.tsx     'use client' · <AuthGuard><AppShell>      → dashboard (page + DashboardClient)
+    parental/layout.tsx     'use client' · <AuthGuard><AppShell>      parent portal (kids look)
+      page.tsx               "/parental" My videos (page + ParentalClient in Suspense: ?c=)
+      add/page.tsx           "/parental/add" Add videos (page + AddVideosClient in Suspense: ?c=)
   api/health/route.ts        GET liveness
   api/catalog/route.ts       GET the sheet-backed video list
   api/grown-up/verify/route.ts  POST passcode check (403 wrong, 429 rate-limited)
+  api/auth/{signin,self,refresh,signout}/route.ts  parent session (sheet B1/B2)
+  api/parent/youtube/search/route.ts  GET YouTube search / pasted-link lookup (parent only)
+  api/parent/videos/route.ts  POST add · DELETE remove a video in a category tab (parent only, same origin)
   sitemap.ts robots.ts manifest.ts
 src/proxy.ts                 ROUTE_REDIRECTS → cookie redirects → security headers (not /api, not static)
 ```
@@ -53,7 +58,7 @@ src/proxy.ts                 ROUTE_REDIRECTS → cookie redirects → security h
 9. **Route handlers** (`src/app/api/<area>/<name>/route.ts`) export `GET`/`POST`, validate input with the shared
    Zod schema, return `NextResponse.json`, and keep logic in `src/lib`. Set `export const runtime = 'nodejs'`
    for Node-only libraries. The proxy matcher excludes `/api`.
-10. **Edge redirects** go in `ROUTE_REDIRECTS` in `proxy.ts`.
+10. **Edge redirects** go in `ROUTE_REDIRECTS` in `proxy.ts` (today: `/dashboard` → `/parental`, `/dashboard/add` → `/parental/add`).
 
 ## Legacy and drift
 

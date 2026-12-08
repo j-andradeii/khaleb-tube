@@ -44,3 +44,12 @@ export const getUpNext = (catalog: CatalogDto, video: VideoDto, limit: number = 
     .filter((item) => item.id !== video.id)
     .slice(0, limit);
 };
+
+/** For each video id, the categories it is in (the portal shows "Added" / "Also in"). */
+export const categoriesByVideo = (catalog: CatalogDto): Map<string, CategoryDto[]> => {
+  const map = new Map<string, CategoryDto[]>();
+  catalog.categories.forEach((category) =>
+    category.videos.forEach((video) => map.set(video.id, [...(map.get(video.id) ?? []), category])),
+  );
+  return map;
+};

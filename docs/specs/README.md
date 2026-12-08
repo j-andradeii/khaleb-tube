@@ -9,3 +9,4 @@ proven. The steps are in `CLAUDE.md` ("Every task leaves a spec"); copy the temp
 | [001-project-bootstrap](001-project-bootstrap/spec.md) | Blank Next.js 16 starter with the `gwc-monitoring-nextjs` structure, skills and AI-SDD spec workflow | none | Implemented | 2026-12-08 |
 | [002-rename-khaleb-tube](002-rename-khaleb-tube/spec.md) | Rename the project `nextjs-boilerplate` → `khaleb-tube` (folder, package, docs) | none | Implemented | 2026-12-08 |
 | [003-kids-video-app](003-kids-video-app/spec.md) | YouTube-Kids-style player limited to a Google Sheet allow-list, with session timer and grown-ups lock | none | Implemented | 2026-12-08 |
+| [004-parent-portal](004-parent-portal/spec.md) | Parent sign-in (sheet B1/B2) and portal to view, search, add and remove videos per category | none | Implemented | 2026-12-08 |

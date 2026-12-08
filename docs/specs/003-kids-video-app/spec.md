@@ -172,3 +172,12 @@ Behaviour is unchanged; only the look changes.
   PrimeReact controls get unlayered base rules in `globals.css` (padding, border, radius, 16px on touch screens
   so iOS doesn't zoom), and the search pill is styled by unlayered rules in `src/styles/kids.css`. Those win
   whatever order the PrimeReact and Tailwind layers load in.
+
+### Run 2026-12-08 (3) — fullscreen on iPhone
+> in mobile: [screenshot] when I click full screen the video was gone
+
+iPhone WebKit (Safari, Brave) has `webkitRequestFullscreen` on elements but `fullscreenEnabled` is false. The
+call pulls the frame out of the page without showing it fullscreen.
+- **FR-030** Native fullscreen is used only when the document reports it as enabled, and only when the element
+  really becomes the fullscreen element; otherwise the CSS fallback fills the screen (`100dvh`) and page
+  scrolling is locked. On Android, native fullscreen also tries to lock landscape (best effort).

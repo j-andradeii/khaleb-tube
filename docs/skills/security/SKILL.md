@@ -37,6 +37,11 @@ description: |
 10. **YouTube in the CSP** is limited to `script-src https://www.youtube.com` (IFrame API), `frame-src
     https://www.youtube-nocookie.com https://www.youtube.com` and `img-src https://i.ytimg.com`. The player
     iframe gets `pointer-events: none` under a click shield, so the page never hands navigation to YouTube.
+11. **Parent session**: httpOnly, SameSite=Lax, Secure-in-production `ACCESS_TOKEN` cookie, HMAC-signed by
+    `lib/parent-session.server.ts` (key `PARENT_SESSION_SECRET` or derived from the service-account key).
+    Parent writes also require a same-origin `Origin` (`lib/request.server.ts`). Optional server-only keys:
+    `YOUTUBE_API_KEY` (portal search; never echo the request URL, it carries the key), `PARENT_SESSION_SECRET`.
+    The portal preview uses YouTube's normal embed on purpose: it is grown-ups only, behind the session.
 
 ## Legacy and drift
 

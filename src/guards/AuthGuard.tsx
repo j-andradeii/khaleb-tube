@@ -48,7 +48,7 @@ export function AuthGuard({ children, roles, redirectTo = ROUTES.SIGNIN }: AuthG
       }
       if (roles?.length && (!role || !roles.includes(role))) {
         setStatus('redirecting');
-        router.replace(ROUTES.DASHBOARD);
+        router.replace(ROUTES.PARENTAL);
         return;
       }
       setStatus('authorized');

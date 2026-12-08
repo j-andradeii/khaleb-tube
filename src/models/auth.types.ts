@@ -1,7 +1,7 @@
 /**
  * Authentication Types
  *
- * DTOs for sign-in and the signed-in user (`GET self`). Adjust field names to match your API.
+ * DTOs for parent sign-in and the signed-in user (`POST auth/signin`, `GET auth/self`).
  */
 
 import type { ApiResponse } from './api.types';
@@ -21,7 +21,7 @@ export interface UserDto {
   photo_url?: string;
 }
 
-/** Tokens are set by the API as httpOnly cookies; the body only confirms success. */
-export type SignInResponseDto = ApiResponse<{ success: boolean }>;
+/** The session is set as an httpOnly cookie; the body carries the profile so sign-in needs no second request. */
+export type SignInResponseDto = ApiResponse<UserDto>;
 
 export type SelfResponseDto = ApiResponse<UserDto>;

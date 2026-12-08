@@ -7,9 +7,10 @@ This file guides Claude Code (claude.ai/code) in this repository.
 `khaleb-tube` is a YouTube-Kids-style video app on Next.js 16 App Router (React 19, TypeScript strict, Tailwind
 v4 + PrimeReact `lara-light-blue`). It plays only the videos listed in a Google Sheet (one tab per category,
 links in column A, passcode in `GrownUpKey!A1`), read on the server by `src/lib/*.server.ts`. The child's pages
-live in `(kids)` (home, `/watch?v=`), other public pages in `(public)`, sign-in in `(auth)`, the signed-in area
-in `(protected)`. The app talks to an external API (`NEXT_PUBLIC_API_URL`) through `src/services/api-client.ts`
-with httpOnly cookies; its own route handlers live in `src/app/api`. Server state is TanStack Query v5; client
+live in `(kids)` (home, `/watch?v=`), other public pages in `(public)`, parent sign-in in `(auth)`, and the
+parent portal (view, search, add and remove videos per category) in `(protected)/parental` (`/parental`). The parent signs in
+with `GrownUpKey!B1/B2` through this app's own route handlers (`src/app/api/auth/*`, httpOnly cookie). The
+browser calls them and the other route handlers in `src/app/api` through `src/services/api-client.ts`. Server state is TanStack Query v5; client
 state is Zustand 5; forms are React Hook Form 7 + Zod 4 + the PrimeReact wrappers in `src/components/forms`.
 
 ```

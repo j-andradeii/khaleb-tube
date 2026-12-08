@@ -25,7 +25,22 @@ test('sign-in form shows validation errors on empty submit', async ({ page }) =>
   await expect(page.getByText('Email is required')).toBeVisible();
 });
 
-test('dashboard redirects to sign-in without a session', async ({ page }) => {
+test('the parent portal redirects to sign-in without a session', async ({ page }) => {
+  await page.goto('/parental');
+  await expect(page).toHaveURL(/\/signin\?returnUrl=%2Fparental/);
+});
+
+test('the old /dashboard address redirects to the parent portal, keeping the query', async ({ page }) => {
+  await page.context().addCookies([{ name: 'ACCESS_TOKEN', value: 'e2e', domain: 'localhost', path: '/' }]);
+  await page.route('**/api/auth/self', (route) =>
+    route.fulfill({ json: { data: { id: 'parent', email: 'parent@example.com', first_name: 'Grown-up', last_name: '', role: 'ADMIN' }, statusCode: 200 } }),
+  );
+  await mockCatalog(page);
+  await page.goto('/dashboard/add?c=sports');
+  await expect(page).toHaveURL(/\/parental\/add\?c=sports$/);
+});
+
+test('the old /dashboard address without a session ends at sign-in for the new portal', async ({ page }) => {
   await page.goto('/dashboard');
-  await expect(page).toHaveURL(/\/signin\?returnUrl=%2Fdashboard/);
+  await expect(page).toHaveURL(/\/signin\?returnUrl=%2Fparental/);
 });

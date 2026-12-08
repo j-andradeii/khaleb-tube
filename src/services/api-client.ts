@@ -3,8 +3,8 @@
  *
  * The one place the app calls `fetch`. Picks the base URL by target ('app' = this app's route handlers,
  * 'api' = the external API), sends cookies (`credentials: 'include'`), tracks in-flight requests in the
- * loading store, turns non-2xx responses into `ApiError`, and on a 401 tries one cookie refresh before
- * signing the user out.
+ * loading store, turns non-2xx responses into `ApiError`, and on a 401 tries one cookie refresh (this app's
+ * `POST /api/auth/refresh`) before signing the user out.
  */
 
 import { useLoadingStore } from '@/stores/loading.store';
@@ -81,10 +81,10 @@ const signOutLocally = (signInPath: string = ROUTES.SIGNIN): void => {
   if (typeof window !== 'undefined') window.location.href = signInPath;
 };
 
-/** Asks the API to rotate the httpOnly cookies. The API reads the refresh cookie itself. */
+/** Asks `POST /api/auth/refresh` to re-issue the httpOnly session cookie; the handler reads the cookie itself. */
 const refreshSession = async (): Promise<boolean> => {
   try {
-    const response = await fetch(buildUrl(REFRESH_ENDPOINT, 'api'), {
+    const response = await fetch(buildUrl(REFRESH_ENDPOINT, 'app'), {
       method: 'POST',
       headers: buildHeaders(),
       credentials: 'include',

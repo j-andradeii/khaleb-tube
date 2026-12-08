@@ -28,3 +28,14 @@ export interface CatalogDto {
 export interface GrownUpVerifyResponse {
   ok: true;
 }
+
+/** A YouTube video the parent can add: a catalog video before it has a category. */
+export type VideoSearchResultDto = Omit<VideoDto, 'categorySlug'>;
+
+export interface VideoSearchResponse {
+  results: VideoSearchResultDto[];
+}
+
+export interface AddVideoResponse {
+  video: VideoDto;
+}

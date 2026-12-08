@@ -23,7 +23,7 @@ pnpm dev                      # http://localhost:3205
 
 ## What's in the box
 
-- **Route groups**: `(public)` (`/about`), `(auth)` (`/signin`), `(protected)` (`/dashboard`, behind `AuthGuard`),
+- **Route groups**: `(public)` (`/about`), `(auth)` (`/signin`), `(protected)` (`/parental` parent portal, behind `AuthGuard`),
   plus `/api/health`, `sitemap.ts`, `robots.ts`, `manifest.ts`.
 - **API client** (`src/services/api-client.ts`): `target: 'app' | 'api'`, cookies, `ApiError`, one refresh-and-retry
   on 401, request timeout, global loading count.

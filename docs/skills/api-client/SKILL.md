@@ -31,8 +31,8 @@ description: |
    (`['items']` → `['items', id]`) so one invalidation covers both.
 6. **Defaults** (`lib/query-client.ts`): `staleTime` 60 s, `gcTime` 5 min, query `retry: 1`, no refetch on
    focus, mutations never retry. Override per hook only with a reason in a comment.
-7. **401** on a non-`auth*` endpoint → one `POST auth/refresh` → retry once → else sign out locally and go to
-   sign-in. Don't add another 401 handler.
+7. **401** on a non-`auth*` endpoint → one `POST /api/auth/refresh` (this app's handler) → retry once → else
+   sign out locally and go to sign-in. Don't add another 401 handler.
 8. **Server-side third-party calls** (Google Sheets, YouTube oEmbed) are not `apiClient` calls: they live in
    `src/lib/<name>.server.ts`, start with `import 'server-only'`, read secrets from `process.env` there, and are
    called only by route handlers. Cache them with `createTtlCache` (`lib/ttl-cache.ts`). *Why:* `apiClient` is

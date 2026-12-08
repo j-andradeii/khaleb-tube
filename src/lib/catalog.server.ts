@@ -3,20 +3,31 @@
  *
  * Turns the sheet into the catalog the app shows: every tab except `GrownUpKey` is a category, its column-A
  * YouTube links become videos (non-links skipped, duplicates dropped, unembeddable videos left out).
- * The result is cached for `CATALOG.SHEET_CACHE_MS` so page loads don't each call Google.
+ * The result is cached for `CATALOG.SHEET_CACHE_MS` so page loads don't each call Google; the parent portal
+ * clears it after an edit. Also reads the `GrownUpKey` cells (passcode, parent sign-in), never sent to a browser.
  */
 
 import 'server-only';
 import { CATALOG } from '@/core/constants';
 import { slugify } from '@/core/utils';
 import { createTtlCache } from '@/lib/ttl-cache';
-import { getCell, getColumnFromTabs, getTabTitles } from '@/lib/google-sheets.server';
+import { getCell, getColumnFromTabs, getRangeColumn, getTabs, type SheetTab } from '@/lib/google-sheets.server';
 import { getVideoMeta } from '@/lib/youtube-oembed.server';
 import { parseYouTubeVideoId, youTubeThumbnailUrl } from '@/lib/youtube';
 import type { CatalogDto, CategoryDto, VideoDto } from '@/models/catalog.types';
 
+export interface ParentCredentials {
+  email: string;
+  password: string;
+}
+
+export interface CategoryTab extends SheetTab {
+  slug: string;
+}
+
 const catalogCache = createTtlCache<CatalogDto>(CATALOG.SHEET_CACHE_MS);
 const grownUpKeyCache = createTtlCache<string | null>(CATALOG.SHEET_CACHE_MS);
+const credentialsCache = createTtlCache<ParentCredentials | null>(CATALOG.SHEET_CACHE_MS);
 
 const isGrownUpTab = (title: string): boolean => title.trim().toLowerCase() === CATALOG.GROWN_UP_TAB.toLowerCase();
 
@@ -30,6 +41,16 @@ const toSlugs = (titles: string[]): string[] => {
     return slug;
   });
 };
+
+/** The category tabs (passcode tab excluded) with the slugs the app uses for them. One source for both. */
+export const getCategoryTabs = async (): Promise<CategoryTab[]> => {
+  const tabs = (await getTabs()).filter((tab) => !isGrownUpTab(tab.title));
+  const slugs = toSlugs(tabs.map((tab) => tab.title));
+  return tabs.map((tab, index) => ({ ...tab, slug: slugs[index] }));
+};
+
+export const findCategoryTab = async (slug: string): Promise<CategoryTab | null> =>
+  (await getCategoryTabs()).find((tab) => tab.slug === slug) ?? null;
 
 const uniqueVideoIds = (cells: string[]): string[] => [
   ...new Set(cells.map(parseYouTubeVideoId).filter((id): id is string => id !== null)),
@@ -45,15 +66,17 @@ const toVideos = async (cells: string[], categorySlug: string): Promise<VideoDto
 };
 
 const buildCatalog = async (): Promise<CatalogDto> => {
-  const titles = (await getTabTitles()).filter((title) => !isGrownUpTab(title));
-  const columns = await getColumnFromTabs(titles, CATALOG.LINK_COLUMN);
-  const slugs = toSlugs(titles);
+  const tabs = await getCategoryTabs();
+  const columns = await getColumnFromTabs(
+    tabs.map((tab) => tab.title),
+    CATALOG.LINK_COLUMN,
+  );
 
   const categories: CategoryDto[] = await Promise.all(
-    titles.map(async (name, index) => ({
-      slug: slugs[index],
-      name,
-      videos: await toVideos(columns[index] ?? [], slugs[index]),
+    tabs.map(async (tab, index) => ({
+      slug: tab.slug,
+      name: tab.title,
+      videos: await toVideos(columns[index] ?? [], tab.slug),
     })),
   );
   return { categories };
@@ -61,6 +84,16 @@ const buildCatalog = async (): Promise<CatalogDto> => {
 
 export const getCatalog = (): Promise<CatalogDto> => catalogCache.get('catalog', buildCatalog);
 
+/** Called after the portal edits the sheet, so the next request (kids app included) reads it fresh. */
+export const invalidateCatalog = (): void => catalogCache.clear();
+
 /** The passcode from `GrownUpKey!A1`, or `null` when the cell is empty. Never sent to the browser. */
 export const getGrownUpKey = (): Promise<string | null> =>
   grownUpKeyCache.get('key', () => getCell(CATALOG.GROWN_UP_TAB, CATALOG.GROWN_UP_KEY_CELL));
+
+/** Parent sign-in from `GrownUpKey!B1` (email) and `B2` (password), or `null` when either is empty. */
+export const getParentCredentials = (): Promise<ParentCredentials | null> =>
+  credentialsCache.get('credentials', async () => {
+    const [email = '', password = ''] = await getRangeColumn(CATALOG.GROWN_UP_TAB, CATALOG.PARENT_CREDENTIALS_RANGE);
+    return email && password ? { email, password } : null;
+  });

@@ -10,14 +10,11 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { HTTP_STATUS } from '@/core/constants';
 import { Messages } from '@/core/messages';
 import { checkGrownUpKey, grownUpAttempts } from '@/lib/grown-up.server';
+import { clientKey } from '@/lib/request.server';
 import { grownUpKeySchema } from '@/models/schemas/grown-up.schema';
 import type { GrownUpVerifyResponse } from '@/models/catalog.types';
 
 export const runtime = 'nodejs';
-
-// The first X-Forwarded-For hop is the client on Vercel and most proxies; locally there is none
-const clientKey = (request: NextRequest): string =>
-  request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local';
 
 const fail = (status: number, message: string, headers?: HeadersInit) =>
   NextResponse.json({ message }, { status, headers });

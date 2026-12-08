@@ -12,11 +12,14 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { CONST, ROUTES } from '@/core/constants';
 
-const PROTECTED_ROUTES: string[] = [ROUTES.DASHBOARD];
+const PROTECTED_ROUTES: string[] = [ROUTES.PARENTAL];
 const AUTH_ROUTES: string[] = [ROUTES.SIGNIN];
 
-/** Instant edge redirects: `{ '/old': '/new' }`. */
-const ROUTE_REDIRECTS: Record<string, string> = {};
+/** Instant edge redirects: `{ '/old': '/new' }`. The portal moved from /dashboard to /parental; old links keep working. */
+const ROUTE_REDIRECTS: Record<string, string> = {
+  '/dashboard': ROUTES.PARENTAL,
+  '/dashboard/add': ROUTES.PARENTAL_ADD,
+};
 
 const matchesRoute = (path: string, routes: string[]): boolean =>
   routes.some((route) => path === route || path.startsWith(`${route}/`));
@@ -69,7 +72,10 @@ export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (ROUTE_REDIRECTS[pathname]) {
-    return NextResponse.redirect(new URL(ROUTE_REDIRECTS[pathname], request.url));
+    const target = new URL(ROUTE_REDIRECTS[pathname], request.url);
+    // Keep the query (e.g. ?c=<category>) so an old link lands on the same view
+    target.search = request.nextUrl.search;
+    return NextResponse.redirect(target);
   }
 
   const isAuthenticated = Boolean(request.cookies.get(CONST.ACCESS_TOKEN)?.value);
@@ -81,7 +87,7 @@ export function proxy(request: NextRequest) {
   }
 
   if (isAuthenticated && matchesRoute(pathname, AUTH_ROUTES)) {
-    return NextResponse.redirect(new URL(ROUTES.DASHBOARD, request.url));
+    return NextResponse.redirect(new URL(ROUTES.PARENTAL, request.url));
   }
 
   const response = NextResponse.next();

@@ -2,15 +2,16 @@
  * GrownUpPanel
  *
  * What the grown-ups dialog shows once unlocked: this session's screen time, a reset, and a reload of the
- * video list after the sheet was edited.
+ * video list after the sheet was edited, and the way into the parent portal.
  */
 
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { Button } from 'primereact/button';
 import { Message } from 'primereact/message';
-import { ICON_CONSTANTS } from '@/core/constants';
+import { ICON_CONSTANTS, ROUTES } from '@/core/constants';
 import { formatDuration } from '@/core/date-utils';
 import { Messages } from '@/core/messages';
 import { useReloadCatalog } from '@/hooks/queries';
@@ -43,6 +44,10 @@ export function GrownUpPanel() {
         <Button type="button" label={Messages.MESSAGE_RESET_TIMER} icon={ICON_CONSTANTS.CLOCK} onClick={onReset} className={KIDS_STYLES.chipButton} />
         <Button type="button" label={Messages.MESSAGE_RELOAD_VIDEOS} icon={ICON_CONSTANTS.REFRESH} onClick={() => void onReload()} className={KIDS_STYLES.primaryButton} />
         <p className="text-sm text-muted">{Messages.MESSAGE_RELOAD_VIDEOS_HINT}</p>
+        <Link href={ROUTES.PARENTAL} className={KIDS_STYLES.chipButton}>
+          <i className={ICON_CONSTANTS.SETTINGS} aria-hidden />
+          {Messages.MESSAGE_OPEN_PORTAL}
+        </Link>
       </div>
       {notice && <Message severity="success" text={notice} className="w-full" />}
     </div>

@@ -8,7 +8,7 @@ import type { MetadataRoute } from 'next';
 import { siteMetadata } from '@/data/site-metadata';
 import { ROUTES } from '@/core/constants';
 
-const DISALLOW = ['/api/', ROUTES.SIGNIN, `${ROUTES.DASHBOARD}/`];
+const DISALLOW = ['/api/', ROUTES.SIGNIN, `${ROUTES.PARENTAL}/`];
 
 export default function robots(): MetadataRoute.Robots {
   return {
