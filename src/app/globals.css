@@ -1,0 +1,70 @@
+/* Cascade-layer order. PrimeReact's theme lives in @layer primereact; it must sit above Tailwind's base
+   (preflight resets button backgrounds and input borders) and below utilities (so className overrides work).
+   This statement must be the first CSS the app loads: layout.tsx imports this file before the theme. */
+@layer theme, base, primereact, components, utilities;
+
+@import "tailwindcss";
+
+/* ===========================================
+   Design tokens
+
+   Every colour in the app comes from here. Components use the Tailwind names mapped in @theme
+   (bg-surface, text-foreground, border-border, text-primary, ...). A missing value becomes a token first.
+   Primary matches PrimeReact lara-light-blue so custom UI and Prime components agree.
+   =========================================== */
+:root {
+  --color-primary: #3b82f6;
+  --color-primary-dark: #2563eb;
+  --color-on-primary: #ffffff;
+
+  --color-background: #f8fafc;
+  --color-surface: #ffffff;
+  --color-foreground: #0f172a;
+  --color-muted: #475569;
+  --color-border: #e2e8f0;
+
+  --color-success: #16a34a;
+  --color-warning: #d97706;
+  --color-danger: #dc2626;
+
+  --radius-card: 0.75rem;
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+@theme inline {
+  --color-primary: var(--color-primary);
+  --color-primary-dark: var(--color-primary-dark);
+  --color-on-primary: var(--color-on-primary);
+  --color-background: var(--color-background);
+  --color-surface: var(--color-surface);
+  --color-foreground: var(--color-foreground);
+  --color-muted: var(--color-muted);
+  --color-border: var(--color-border);
+  --color-success: var(--color-success);
+  --color-warning: var(--color-warning);
+  --color-danger: var(--color-danger);
+  --radius-card: var(--radius-card);
+  --shadow-card: var(--shadow-card);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+html,
+body {
+  background: var(--color-background);
+  color: var(--color-foreground);
+}
+
+/* PrimeReact inherits the app font instead of its own stack */
+.p-component,
+.p-inputtext {
+  font-family: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

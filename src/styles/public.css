@@ -1,0 +1,10 @@
+/*
+ * Public surface styles
+ *
+ * Page-scoped CSS for the (public) route group, imported by its layout. Prefer Tailwind utilities with the
+ * tokens in app/globals.css; put a rule here only when utilities can't express it.
+ */
+
+.public-prose p + p {
+  margin-top: 1rem;
+}
