@@ -70,7 +70,18 @@ test('player has play, ±5 s and full screen, no seek bar, and only list videos 
   await player.getByRole('button', { name: 'Forward 5 seconds' }).click();
   await player.getByRole('button', { name: 'Back 5 seconds' }).click();
   await player.getByRole('button', { name: 'Play' }).click();
-  expect(await ytCalls(page)).toEqual(['load:AAAAAAAAAA1', 'seek:5', 'seek:10', 'seek:5', 'play']);
+  // Captions are unloaded when the player is ready and again when playback starts
+  expect(await ytCalls(page)).toEqual([
+    'unload:captions',
+    'unload:cc',
+    'load:AAAAAAAAAA1',
+    'seek:5',
+    'seek:10',
+    'seek:5',
+    'play',
+    'unload:captions',
+    'unload:cc',
+  ]);
 
   const upNext = page.getByRole('complementary', { name: 'Up next' });
   await expect(upNext.getByRole('link')).toHaveCount(5);
@@ -84,7 +95,7 @@ test('when a video ends the next listed video loads in the same player', async (
   // Wraps to the start of the same category
   await expect(page).toHaveURL(/\/watch\?v=AAAAAAAAAA1$/);
   await expect(page.getByRole('region', { name: 'Video player: Song One' })).toBeVisible();
-  expect(await ytCalls(page)).toEqual(['load:AAAAAAAAAA3', 'load:AAAAAAAAAA1']);
+  expect((await ytCalls(page)).filter((call) => call.startsWith('load:'))).toEqual(['load:AAAAAAAAAA3', 'load:AAAAAAAAAA1']);
 });
 
 test('the session timer counts up and survives navigation', async ({ page }) => {

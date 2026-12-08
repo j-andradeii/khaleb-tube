@@ -54,6 +54,7 @@ const FAKE_IFRAME_API = `
       self.getCurrentTime = function () { return t; };
       self.getDuration = function () { return d; };
       self.destroy = function () {};
+      self.unloadModule = function (name) { window.__ytCalls.push('unload:' + name); };
       window.__ytEnd = function () { emit(0); };
       setTimeout(function () { opts.events.onReady({ target: self, data: 0 }); }, 0);
     },

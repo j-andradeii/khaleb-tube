@@ -181,3 +181,10 @@ call pulls the frame out of the page without showing it fullscreen.
 - **FR-030** Native fullscreen is used only when the document reports it as enabled, and only when the element
   really becomes the fullscreen element; otherwise the CSS fallback fills the screen (`100dvh`) and page
   scrolling is locked. On Android, native fullscreen also tries to lock landscape (best effort).
+
+### Run 2026-12-08 (4) — no captions
+> on the video can you disable the cc;
+
+- **FR-031** Captions never show: the player is created with `cc_load_policy=0`, and YouTube's captions module
+  (`captions`, plus the older `cc` name) is unloaded when the player is ready and each time a video starts
+  playing. That second step covers viewers whose YouTube settings turn captions on.

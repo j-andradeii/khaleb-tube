@@ -45,6 +45,11 @@ Format: `- [ ] ID [FR-00n] description — path · verified by <test path | chec
 - [x] T032 [FR-030] Fullscreen capability check, fallback size, scroll lock, landscape lock — `src/hooks/useFullscreen.ts`, `src/components/player/KidsPlayer.tsx` · verified by e2e `fullscreen falls back…` + M007
 - [x] T033 [FR-030] E2E for the fallback — `e2e/kids.spec.ts` · verified by `pnpm test:e2e`
 
+### Run 2026-12-08 (4) — no captions
+Pre-run HEAD `0746e4e4f93afaa061ba9879bff3d835075bef4a`, clean. Verified after the last edit: lint 0, typecheck 0, build 0, e2e 42/42; no UI layout change (V006 unchanged).
+- [x] T034 [FR-031] `cc_load_policy=0` + unload the captions module — `src/hooks/useYouTubePlayer.ts`, `src/models/youtube-player.types.ts` · verified by e2e (fake player records `unload:captions`)
+- [x] T035 [FR-031] E2E — `e2e/kids.spec.ts`, `e2e/fixtures/kids.ts` · verified by `pnpm test:e2e`
+
 ## Verification
 - [x] V001 `pnpm run lint` exits 0 — exit 0, no warnings, after the last edit (re-run after run 2)
 - [x] V002 `pnpm run typecheck` exits 0 — exit 0
@@ -61,6 +66,7 @@ Format: `- [ ] ID [FR-00n] description — path · verified by <test path | chec
 - [ ] M004 [FR-012,FR-013] Lock button: right passcode opens the panel; 6 wrong tries in a row give "too many tries"
 - [ ] M006 [FR-028] On the TV (browser or cast): text and cards read from the sofa; arrow keys / remote move a visible focus ring across tiles and cards
 - [ ] M007 [FR-030] iPhone (Safari/Brave): Full screen fills the screen with the video and controls; the exit button returns to the page
+- [ ] M008 [FR-031] With captions switched on in your YouTube settings, a video in the app shows no captions
 - [ ] M005 [FR-001] Sheet unreachable (e.g. wrong spreadsheet id) → home shows the friendly error with "Try again"
 
 ## Gap list

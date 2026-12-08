@@ -3,8 +3,8 @@
  *
  * Owns one YouTube IFrame player for the life of the watch page and swaps videos with `loadVideoById`,
  * so a new video starts in the same iframe (autoplay keeps working after the first tap).
- * The player is created with YouTube's own controls, keyboard, fullscreen, annotations and related videos
- * turned off: the app draws its own controls and never lets YouTube show where to go next.
+ * The player is created with YouTube's own controls, keyboard, fullscreen, annotations, captions and related
+ * videos turned off: the app draws its own controls and never lets YouTube show where to go next.
  */
 
 'use client';
@@ -20,6 +20,8 @@ const PLAYER_HOST = 'https://www.youtube-nocookie.com';
 
 const PLAYER_VARS = {
   autoplay: 1,
+  // Captions off by default; hideCaptions() below also overrides a viewer's "always show captions" setting
+  cc_load_policy: 0,
   controls: 0,
   disablekb: 1,
   fs: 0,
@@ -27,6 +29,20 @@ const PLAYER_VARS = {
   playsinline: 1,
   rel: 0,
 } as const;
+
+// The captions module goes by "captions" in the current player and "cc" in older ones
+const CAPTION_MODULES = ['captions', 'cc'] as const;
+
+/** Unloads YouTube's captions module, so no captions show whatever the viewer's YouTube settings say. */
+const hideCaptions = (player: YTPlayer): void => {
+  CAPTION_MODULES.forEach((module) => {
+    try {
+      player.unloadModule?.(module);
+    } catch {
+      // A player without that module has nothing to hide
+    }
+  });
+};
 
 /** YouTube state → what the app shows. Unstarted/cued count as paused so the play cover shows. */
 const STATUS_BY_STATE: Record<number, PlayerStatus> = {
@@ -88,11 +104,14 @@ export const useYouTubePlayer = (videoId: string, onAdvance: () => void): YouTub
           events: {
             onReady: (event) => {
               readyRef.current = true;
+              hideCaptions(event.target);
               loadedIdRef.current = videoIdRef.current;
               event.target.loadVideoById(videoIdRef.current);
             },
             onStateChange: (event) => {
               setStatus(STATUS_BY_STATE[event.data] ?? 'paused');
+              // Each new video loads captions again if the viewer's settings ask for them
+              if (event.data === YT_PLAYER_STATE.PLAYING) hideCaptions(event.target);
               // Keeps time and duration right while paused too (polling only runs during playback)
               setTime({ current: event.target.getCurrentTime(), duration: event.target.getDuration() });
               if (event.data === YT_PLAYER_STATE.ENDED) onAdvanceRef.current();

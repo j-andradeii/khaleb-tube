@@ -23,6 +23,8 @@ export interface YTPlayer {
   getCurrentTime(): number;
   getDuration(): number;
   destroy(): void;
+  /** Undocumented but long-standing: `unloadModule('captions')` turns captions off. Optional: it may disappear. */
+  unloadModule?(module: string): void;
 }
 
 export interface YTPlayerEvent {
