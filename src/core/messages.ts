@@ -41,20 +41,14 @@ export const Messages = {
   MESSAGE_VIDEO_ONE: 'video',
   MESSAGE_VIDEO_MANY: 'videos',
 
-  // Grown-ups panel
+  // Top bar: the way into the parent portal
+  MESSAGE_PARENTAL: 'Parental',
+
+  // Grown-ups (portal badge, passcode check)
   MESSAGE_GROWN_UPS: 'Grown-ups',
-  MESSAGE_GROWN_UPS_ONLY: 'Grown-ups only',
-  MESSAGE_GROWN_UP_PROMPT: 'Enter the grown-up passcode to open settings.',
   MESSAGE_GROWN_UP_WRONG_KEY: "That passcode isn't right.",
   MESSAGE_GROWN_UP_TOO_MANY: 'Too many tries. Please wait and try again.',
   MESSAGE_GROWN_UP_NOT_SET: 'The passcode is not set up yet.',
-  MESSAGE_GROWN_UP_UNLOCK: 'Unlock',
-  MESSAGE_RESET_TIMER: 'Reset timer',
-  MESSAGE_TIMER_RESET_DONE: 'Timer reset.',
-  MESSAGE_RELOAD_VIDEOS: 'Reload video list',
-  MESSAGE_RELOAD_VIDEOS_HINT: 'Changes to the sheet show up within a minute.',
-  MESSAGE_RELOAD_VIDEOS_DONE: 'Video list reloaded.',
-  MESSAGE_OPEN_PORTAL: 'Open parent portal',
 
   // Parent portal
   MESSAGE_PORTAL_TITLE: 'Parent portal',

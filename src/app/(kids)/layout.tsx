@@ -2,7 +2,7 @@
  * Kids Layout
  *
  * The frame for every page the child uses: the confetti backdrop and rounded kid font, the sticky top bar
- * (logo, search, screen-time timer, grown-ups lock) and a centred content area that widens on TV displays. Kept in a layout so the timer
+ * (logo, search, screen-time timer, Parental sign-in button) and a centred content area that widens on TV displays. Kept in a layout so the timer
  * and search stay mounted across pages.
  */
 

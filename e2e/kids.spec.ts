@@ -1,6 +1,6 @@
 /**
  * Kids app specs: categories from the sheet, search, the allow-list on the watch page, the locked-down player,
- * the session timer and the grown-ups dialog. The catalog, the passcode check and YouTube's player are all
+ * the session timer and the Parental button. The catalog, the passcode check and YouTube's player are all
  * mocked in the browser (e2e/fixtures/kids.ts): nothing here calls Google or YouTube's player.
  */
 
@@ -109,25 +109,10 @@ test('the session timer counts up and survives navigation', async ({ page }) => 
   expect(after && before && after >= before).toBeTruthy();
 });
 
-test('grown-ups dialog: wrong passcode shows an error, right one opens the panel', async ({ page }) => {
-  let attempts = 0;
-  await page.route('**/api/grown-up/verify', (route) => {
-    attempts += 1;
-    return attempts === 1
-      ? route.fulfill({ status: 403, json: { message: "That passcode isn't right." } })
-      : route.fulfill({ json: { ok: true } });
-  });
+test('the Parental button in the top bar goes to the parent sign-in', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Grown-ups' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Grown-ups only' });
-  await dialog.getByLabel('Passcode').fill('wrong');
-  await dialog.getByRole('button', { name: 'Unlock' }).click();
-  await expect(dialog.getByText("That passcode isn't right.")).toBeVisible();
-  await dialog.getByLabel('Passcode').fill('right');
-  await dialog.getByRole('button', { name: 'Unlock' }).click();
-  await expect(dialog.getByText('Screen time this session')).toBeVisible();
-  await dialog.getByRole('button', { name: 'Reset timer' }).click();
-  await expect(dialog.getByText('Timer reset.')).toBeVisible();
+  await page.getByRole('link', { name: 'Parental' }).click();
+  await expect(page).toHaveURL(/\/signin$/);
 });
 
 test('full screen falls back to filling the window where element fullscreen is not available (iPhone)', async ({ page }) => {

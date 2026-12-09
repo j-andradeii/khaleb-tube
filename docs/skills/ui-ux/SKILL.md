@@ -27,7 +27,7 @@ description: |
 | `--color-success` / `warning` / `danger` | `text-danger` … | status, required mark |
 | `--radius-card`, `--shadow-card` | `rounded-[var(--radius-card)]`, `shadow-[var(--shadow-card)]` | cards |
 | `--color-brand` / `-dark` / `-bright`, `--color-on-brand`, `--color-brand-ring` | `bg-brand text-on-brand`, `bg-brand-bright` | YouTube red: `brand` carries white text; `brand-bright` (#ff0000) only for the logo, play badges and progress bar (no small text) |
-| `--color-chip` / `-hover` | `bg-chip`, `hover:bg-chip-hover` | YouTube grey chips: search button, lock, skeletons |
+| `--color-chip` / `-hover` | `bg-chip`, `hover:bg-chip-hover` | YouTube grey chips: search button, Parental button, skeletons |
 | `--color-sun` / `--color-on-sun` | `bg-sun text-on-sun` | screen-time pill, "friendly" status icons |
 | `--color-cat-N`, `--color-on-cat-N`, `--color-cat-N-soft` (N = 1–6) | via `categoryStyle()` / `paletteFor()` in `data/category-style.ts` | bright category and avatar colours; icons use `on-cat-N`; labels sit on `-soft` or the page, never on the bright colour |
 | `--color-player*`, `--color-on-player` | `bg-player`, `bg-player-scrim`, `bg-player-track` | video player chrome |

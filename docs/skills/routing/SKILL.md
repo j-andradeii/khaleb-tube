@@ -18,7 +18,7 @@ description: |
 src/app/
   layout.tsx                 font · PrimeReact theme · globals.css · QueryProvider · root metadata
   not-found.tsx
-  (kids)/layout.tsx          TopBar (logo, search, session timer, grown-ups lock)
+  (kids)/layout.tsx          TopBar (logo, search, session timer, "Parental" link to /signin)
     page.tsx                 home "/" (page + HomeClient in Suspense: ?c= category, ?q= search)
     watch/page.tsx           "/watch?v=<id>" (page + WatchClient in Suspense; one player across videos)
   (public)/layout.tsx        styles/public.css                         → about
