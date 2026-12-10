@@ -1,10 +1,10 @@
 /**
  * Kids app specs: categories from the sheet, search, the allow-list on the watch page, the locked-down player,
- * the session timer and the Parental button. The catalog, the passcode check and YouTube's player are all
+ * the session timer, the rest break and the Parental button. The catalog, the passcode check and YouTube's player are all
  * mocked in the browser (e2e/fixtures/kids.ts): nothing here calls Google or YouTube's player.
  */
 
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { CATALOG_FIXTURE, mockCatalog, stubYouTubeApi, ytCalls } from './fixtures/kids';
 
 test.beforeEach(async ({ page }) => {
@@ -107,6 +107,56 @@ test('the session timer counts up and survives navigation', async ({ page }) => 
   await expect(page.getByRole('region', { name: /Video player/ })).toBeVisible();
   const after = await page.getByTestId('session-timer').textContent();
   expect(after && before && after >= before).toBeTruthy();
+});
+
+/** Seeds the persisted watch-break store before the app loads; times are relative to the page's clock. */
+const seedWatchBreak = (page: Page, seed: { watchedSeconds: number; lastWatchedAgoMs: number | null; breakEndsInMs: number | null }) =>
+  page.addInitScript((s) => {
+    const now = Date.now();
+    const state = {
+      watchedSeconds: s.watchedSeconds,
+      lastWatchedAt: s.lastWatchedAgoMs === null ? null : now - s.lastWatchedAgoMs,
+      breakEndsAt: s.breakEndsInMs === null ? null : now + s.breakEndsInMs,
+    };
+    localStorage.setItem('watch-break', JSON.stringify({ state, version: 0 }));
+  }, seed);
+
+test('after 40 minutes of playing the video pauses and the break countdown covers the player', async ({ page }) => {
+  // Two seconds short of the 40-minute limit
+  await seedWatchBreak(page, { watchedSeconds: 40 * 60 - 2, lastWatchedAgoMs: 0, breakEndsInMs: null });
+  await page.goto('/watch?v=AAAAAAAAAA1');
+  const player = page.getByRole('region', { name: 'Video player: Song One' });
+  await player.getByRole('button', { name: 'Play' }).click();
+
+  await expect(player.getByRole('heading', { name: 'Time for a break!' })).toBeVisible({ timeout: 6_000 });
+  await expect(player.getByTestId('break-timer')).toHaveText(/^(30:00|29:5\d)$/);
+  expect(await ytCalls(page)).toContain('pause');
+  await expect(player.getByRole('button', { name: /^(Play|Pause)$/ })).toHaveCount(0);
+});
+
+test('a running break survives a reload and blocks play until it ends', async ({ page }) => {
+  await seedWatchBreak(page, { watchedSeconds: 0, lastWatchedAgoMs: null, breakEndsInMs: 25 * 60_000 });
+  await page.goto('/watch?v=AAAAAAAAAA2');
+  const player = page.getByRole('region', { name: 'Video player: Song Two' });
+  const timer = player.getByTestId('break-timer');
+  await expect(timer).toHaveText(/^2[45]:\d\d$/);
+  const first = await timer.textContent();
+  await expect(timer).not.toHaveText(first ?? '', { timeout: 3_000 });
+
+  await player.focus();
+  await page.keyboard.press('k');
+  await page.keyboard.press(' ');
+  await player.click();
+  expect(await ytCalls(page)).not.toContain('play');
+  await expect(player.getByRole('button', { name: 'Play' })).toHaveCount(0);
+});
+
+test('a finished break lets the child play again', async ({ page }) => {
+  await seedWatchBreak(page, { watchedSeconds: 0, lastWatchedAgoMs: null, breakEndsInMs: -1_000 });
+  await page.goto('/watch?v=AAAAAAAAAA1');
+  const player = page.getByRole('region', { name: 'Video player: Song One' });
+  await expect(player.getByRole('button', { name: 'Play' })).toBeVisible();
+  await expect(player.getByText('Time for a break!')).toHaveCount(0);
 });
 
 test('the Parental button in the top bar goes to the parent sign-in', async ({ page }) => {

@@ -61,6 +61,7 @@ export interface YouTubePlayerControls {
   currentTime: number;
   duration: number;
   togglePlay: () => void;
+  pause: () => void;
   skip: (seconds: number) => void;
   restart: () => void;
 }
@@ -160,6 +161,10 @@ export const useYouTubePlayer = (videoId: string, onAdvance: () => void): YouTub
     else player.playVideo();
   }, [status]);
 
+  const pause = useCallback(() => {
+    playerRef.current?.pauseVideo();
+  }, []);
+
   /** Relative jump only (±`PLAYER.SKIP_SECONDS`); there is deliberately no way to seek to an arbitrary point. */
   const skip = useCallback((seconds: number) => {
     const player = playerRef.current;
@@ -177,5 +182,5 @@ export const useYouTubePlayer = (videoId: string, onAdvance: () => void): YouTub
     player.playVideo();
   }, []);
 
-  return { mountRef, status, currentTime: time.current, duration: time.duration, togglePlay, skip, restart };
+  return { mountRef, status, currentTime: time.current, duration: time.duration, togglePlay, pause, skip, restart };
 };

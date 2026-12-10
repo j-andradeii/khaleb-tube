@@ -38,6 +38,9 @@ export const Messages = {
   MESSAGE_SEARCH_PLACEHOLDER: 'Search my videos',
   MESSAGE_SEARCH_RESULTS: 'Results for',
   MESSAGE_SCREEN_TIME: 'Screen time this session',
+  MESSAGE_BREAK_TITLE: 'Time for a break!',
+  MESSAGE_BREAK_TEXT: 'Rest your eyes and go play. Your videos come back in',
+  MESSAGE_BREAK_TIMER: 'Break time left',
   MESSAGE_VIDEO_ONE: 'video',
   MESSAGE_VIDEO_MANY: 'videos',
 

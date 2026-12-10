@@ -13,7 +13,9 @@ description: |
 # Zustand
 
 Stores: `loading.store.ts` (in-flight request count), `user.store.ts` (signed-in profile, persisted),
-`session-timer.store.ts` (screen-time seconds, persisted to sessionStorage).
+`session-timer.store.ts` (screen-time seconds, persisted to sessionStorage), `watch-break.store.ts` (seconds
+of video played and the rest-break end time, persisted to localStorage with `skipHydration` so a reload
+can't skip a break).
 
 ## The rules
 

@@ -48,6 +48,8 @@ export const CONST = {
   USER_STORAGE: 'user-storage',
   // sessionStorage: the screen-time counter lives for one browser-tab session
   SESSION_TIMER_STORAGE: 'session-timer',
+  // localStorage, not sessionStorage: a reload or a new tab must not skip a break
+  WATCH_BREAK_STORAGE: 'watch-break',
 } as const;
 
 // HTTP status codes
@@ -126,6 +128,13 @@ export const PLAYER = {
 
 // Session timer tick
 export const SESSION_TIMER = {
+  TICK_MS: 1_000,
+} as const;
+
+// Rest breaks: after WATCH_LIMIT of video playing, the player is locked for BREAK_LENGTH
+export const WATCH_BREAK = {
+  WATCH_LIMIT_SECONDS: 40 * 60,
+  BREAK_LENGTH_MS: 30 * 60_000,
   TICK_MS: 1_000,
 } as const;
 

@@ -11,3 +11,4 @@ proven. The steps are in `CLAUDE.md` ("Every task leaves a spec"); copy the temp
 | [003-kids-video-app](003-kids-video-app/spec.md) | YouTube-Kids-style player limited to a Google Sheet allow-list, with session timer and grown-ups lock | none | Implemented | 2026-12-08 |
 | [004-parent-portal](004-parent-portal/spec.md) | Parent sign-in (sheet B1/B2) and portal to view, search, add and remove videos per category | none | Implemented | 2026-12-08 |
 | [005-parental-button-favicon](005-parental-button-favicon/spec.md) | Top-bar lock → "Parental" sign-in button; red play-badge favicon | none | Implemented | 2026-12-09 |
+| [006-watch-break](006-watch-break/spec.md) | 30-minute break with countdown after every 40 minutes of watching | none | Implemented | 2026-12-10 |
