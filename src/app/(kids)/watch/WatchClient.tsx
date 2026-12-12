@@ -54,7 +54,7 @@ export default function WatchClient() {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] 2xl:grid-cols-[minmax(0,1fr)_26rem]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] 2xl:grid-cols-[minmax(0,1fr)_26rem]">
       <section className="flex min-w-0 flex-col gap-4">
         <KidsPlayer video={video} onAdvance={playNext} />
         <div className={cx(KIDS_STYLES.card, 'flex items-start gap-3 p-4')}>
