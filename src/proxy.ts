@@ -53,13 +53,27 @@ const CONTENT_SECURITY_POLICY = `
   base-uri 'self';
   form-action 'self';
   frame-ancestors 'none';
-  ${isDev ? '' : 'upgrade-insecure-requests;'}
 `
   .replace(/\s{2,}/g, ' ')
   .trim();
 
+/**
+ * Whether the browser used https. Behind a TLS-terminating host (e.g. Vercel) the original scheme is in
+ * `x-forwarded-proto`; the first value is the browser's.
+ */
+const isHttps = (request: NextRequest): boolean => {
+  const forwarded = request.headers.get('x-forwarded-proto')?.split(',')[0].trim();
+  return (forwarded || request.nextUrl.protocol.replace(':', '')) === 'https';
+};
+
+/**
+ * `upgrade-insecure-requests` only on https pages: on a plain-http one (`pnpm start` opened from an iPad on the
+ * Wi-Fi) Safari would ask for every script over https, which nothing answers, and the page would stay empty.
+ */
+const contentSecurityPolicy = (request: NextRequest): string =>
+  isHttps(request) && !isDev ? `${CONTENT_SECURITY_POLICY} upgrade-insecure-requests;` : CONTENT_SECURITY_POLICY;
+
 const SECURITY_HEADERS: Record<string, string> = {
-  'Content-Security-Policy': CONTENT_SECURITY_POLICY,
   'Strict-Transport-Security': 'max-age=31536000; includeSubDomains; preload',
   'X-Frame-Options': 'DENY',
   'X-Content-Type-Options': 'nosniff',
@@ -91,6 +105,7 @@ export function proxy(request: NextRequest) {
   }
 
   const response = NextResponse.next();
+  response.headers.set('Content-Security-Policy', contentSecurityPolicy(request));
   Object.entries(SECURITY_HEADERS).forEach(([name, value]) => response.headers.set(name, value));
   return response;
 }

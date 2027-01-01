@@ -42,6 +42,9 @@ description: |
     Parent writes also require a same-origin `Origin` (`lib/request.server.ts`). Optional server-only keys:
     `YOUTUBE_API_KEY` (portal search; never echo the request URL, it carries the key), `PARENT_SESSION_SECRET`.
     The portal preview uses YouTube's normal embed on purpose: it is grown-ups only, behind the session.
+12. **Plain http on the home network must work** (an iPad opening `http://<computer-ip>:3205`): `proxy.ts` sends
+    `upgrade-insecure-requests` only when the request came over https, and `next.config.ts` allows the dev
+    server's own network addresses (`lib/lan-hosts.ts`) in `allowedDevOrigins`. Never a wildcard there.
 
 ## Legacy and drift
 

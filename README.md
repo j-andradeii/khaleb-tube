@@ -13,6 +13,9 @@ pnpm install
 pnpm dev                      # http://localhost:3205
 ```
 
+**On an iPad, tablet or phone:** join the same Wi-Fi and open the "Network" address `pnpm dev` prints
+(`http://<computer-ip>:3205`). If the computer's address changes, restart `pnpm dev`.
+
 | Command | What |
 |---|---|
 | `pnpm dev` | Dev server on port 3205 |
