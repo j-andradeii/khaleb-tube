@@ -2,7 +2,8 @@
  * Catalog Builder (server only)
  *
  * Turns the sheet into the catalog the app shows: every tab except `GrownUpKey` is a category, its column-A
- * YouTube links become videos (non-links skipped, duplicates dropped, unembeddable videos left out).
+ * YouTube links become videos (non-links skipped, duplicates dropped, unembeddable videos left out unless
+ * YouTube refuses most of the list, which means it is blocking this server).
  * The result is cached for `CATALOG.SHEET_CACHE_MS` so page loads don't each call Google; the parent portal
  * clears it after an edit. Also reads the `GrownUpKey` cells (passcode, parent sign-in), never sent to a browser.
  */
@@ -12,7 +13,7 @@ import { CATALOG } from '@/core/constants';
 import { slugify } from '@/core/utils';
 import { createTtlCache } from '@/lib/ttl-cache';
 import { getCell, getColumnFromTabs, getRangeColumn, getTabs, type SheetTab } from '@/lib/google-sheets.server';
-import { getVideoMeta } from '@/lib/youtube-oembed.server';
+import { FALLBACK_META, getVideoMeta, type VideoMeta } from '@/lib/youtube-oembed.server';
 import { parseYouTubeVideoId, youTubeThumbnailUrl } from '@/lib/youtube';
 import type { CatalogDto, CategoryDto, VideoDto } from '@/models/catalog.types';
 
@@ -56,14 +57,24 @@ const uniqueVideoIds = (cells: string[]): string[] => [
   ...new Set(cells.map(parseYouTubeVideoId).filter((id): id is string => id !== null)),
 ];
 
-const toVideos = async (cells: string[], categorySlug: string): Promise<VideoDto[]> => {
-  const ids = uniqueVideoIds(cells);
+/**
+ * Metadata for every video in the sheet. A few refusals are private or removed videos and stay `null`. Most of
+ * the list refused at once means YouTube is blocking this server, not that the videos are gone: they all keep
+ * a fallback title, so the child never faces an empty app.
+ */
+const getMetaById = async (ids: string[]): Promise<Map<string, VideoMeta | null>> => {
   const metas = await Promise.all(ids.map(getVideoMeta));
-  return ids.flatMap((id, index) => {
-    const meta = metas[index];
+  const refused = metas.filter((meta) => meta === null).length;
+  const isBlocked = refused > ids.length / 2;
+  if (isBlocked) console.warn(`[catalog] YouTube refused ${refused} of ${ids.length} lookups; keeping the videos`);
+  return new Map(ids.map((id, index) => [id, metas[index] ?? (isBlocked ? FALLBACK_META : null)]));
+};
+
+const toVideos = (ids: string[], metaById: Map<string, VideoMeta | null>, categorySlug: string): VideoDto[] =>
+  ids.flatMap((id) => {
+    const meta = metaById.get(id);
     return meta ? [{ id, title: meta.title, channel: meta.channel, thumbnail: youTubeThumbnailUrl(id), categorySlug }] : [];
   });
-};
 
 const buildCatalog = async (): Promise<CatalogDto> => {
   const tabs = await getCategoryTabs();
@@ -72,13 +83,14 @@ const buildCatalog = async (): Promise<CatalogDto> => {
     CATALOG.LINK_COLUMN,
   );
 
-  const categories: CategoryDto[] = await Promise.all(
-    tabs.map(async (tab, index) => ({
-      slug: tab.slug,
-      name: tab.title,
-      videos: await toVideos(columns[index] ?? [], tab.slug),
-    })),
-  );
+  const idsByTab = tabs.map((_, index) => uniqueVideoIds(columns[index] ?? []));
+  const metaById = await getMetaById([...new Set(idsByTab.flat())]);
+
+  const categories: CategoryDto[] = tabs.map((tab, index) => ({
+    slug: tab.slug,
+    name: tab.title,
+    videos: toVideos(idsByTab[index], metaById, tab.slug),
+  }));
   return { categories };
 };
 

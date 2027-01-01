@@ -13,3 +13,4 @@ proven. The steps are in `CLAUDE.md` ("Every task leaves a spec"); copy the temp
 | [005-parental-button-favicon](005-parental-button-favicon/spec.md) | Top-bar lock → "Parental" sign-in button; red play-badge favicon | none | Implemented | 2026-12-09 |
 | [006-watch-break](006-watch-break/spec.md) | 30-minute break with countdown after every 40 minutes of watching | none | Implemented | 2026-12-10 |
 | [007-ipad-lan-access](007-ipad-lan-access/spec.md) | Videos show on an iPad opened through the computer's network address (dev server and production) | none | Implemented | 2027-01-01 |
+| [008-keep-videos-when-youtube-refuses](008-keep-videos-when-youtube-refuses/spec.md) | Keep the list when YouTube refuses the server's lookups; never cache a refusal | none | Implemented | 2027-01-01 |

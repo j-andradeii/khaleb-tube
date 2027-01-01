@@ -37,6 +37,8 @@ description: |
    `src/lib/<name>.server.ts`, start with `import 'server-only'`, read secrets from `process.env` there, and are
    called only by route handlers. Cache them with `createTtlCache` (`lib/ttl-cache.ts`). *Why:* `apiClient` is
    the browser client (relative URLs, loading store, sign-out on 401); credentials must never reach a bundle.
+   A refusal (oEmbed 400/401/403/404) is never cached, and when most of the sheet is refused the catalog keeps
+   the videos: YouTube is blocking the server.
 9. **A route handler's "wrong input" answer is 403/400, never 401** (e.g. `grown-up/verify`): `apiClient`
    reads 401 on a non-`auth*` endpoint as an expired session.
 10. **Loading UI** comes from the query (`isPending`, `isFetching`) or mutation (`isPending`). The global

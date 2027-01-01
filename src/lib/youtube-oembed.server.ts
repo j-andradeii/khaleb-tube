@@ -2,9 +2,9 @@
  * YouTube oEmbed Lookup (server only)
  *
  * Title and channel for a video from YouTube's public oEmbed endpoint (no API key). oEmbed answers 401/403/404
- * for videos that are private, removed or not embeddable: those can't play in the player, so they are
- * reported as unavailable and left out of the catalog. A network or server error is not cached: the video
- * keeps a fallback title and is looked up again on the next catalog build.
+ * for videos that are private, removed or not embeddable: those are reported as unavailable (`null`). It can
+ * give the same answers when YouTube blocks this server, so a refusal is never cached: a block that ends must
+ * not hide videos for a day. A network or server error isn't cached either; the video keeps a fallback title.
  */
 
 import 'server-only';
@@ -20,17 +20,20 @@ export interface VideoMeta {
   channel: string;
 }
 
-const FALLBACK_META: VideoMeta = { title: 'Video', channel: '' };
+/** YouTube refused the lookup. Thrown, not returned, so the cache drops it (see ttl-cache). */
+class VideoRefusedError extends Error {}
 
-const metaCache = createTtlCache<VideoMeta | null>(CATALOG.OEMBED_CACHE_MS);
+export const FALLBACK_META: VideoMeta = { title: 'Video', channel: '' };
 
-const fetchMeta = async (videoId: string): Promise<VideoMeta | null> => {
+const metaCache = createTtlCache<VideoMeta>(CATALOG.OEMBED_CACHE_MS);
+
+const fetchMeta = async (videoId: string): Promise<VideoMeta> => {
   const params = new URLSearchParams({ url: youTubeWatchUrl(videoId), format: 'json' });
   const response = await fetch(`${OEMBED_URL}?${params.toString()}`, {
     signal: AbortSignal.timeout(CATALOG.OEMBED_TIMEOUT_MS),
     cache: 'no-store',
   });
-  if (UNAVAILABLE_STATUS.has(response.status)) return null;
+  if (UNAVAILABLE_STATUS.has(response.status)) throw new VideoRefusedError();
   // Throwing keeps a transient failure out of the cache (see ttl-cache)
   if (!response.ok) throw new Error(`oEmbed ${response.status}`);
 
@@ -45,7 +48,7 @@ const fetchMeta = async (videoId: string): Promise<VideoMeta | null> => {
 export const getVideoMeta = async (videoId: string): Promise<VideoMeta | null> => {
   try {
     return await metaCache.get(videoId, () => fetchMeta(videoId));
-  } catch {
-    return FALLBACK_META;
+  } catch (error) {
+    return error instanceof VideoRefusedError ? null : FALLBACK_META;
   }
 };
